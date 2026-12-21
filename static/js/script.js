@@ -111,6 +111,10 @@ function setupAudioPlayer() {
     audio.addEventListener('loadedmetadata', () => {
         totalTimeSpan.textContent = formatTime(audio.duration);
     });
+    // Metadata may already be loaded before this listener is attached
+    if (audio.readyState >= 1) {
+        totalTimeSpan.textContent = formatTime(audio.duration);
+    }
 
     audio.addEventListener('timeupdate', () => {
         if (audio.duration) {

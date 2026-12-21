@@ -93,3 +93,6 @@ logs/
 
 # Local config with secrets
 config.local.py
+
+# Static Pages build output (docs/build_pages.py)
+_site/
