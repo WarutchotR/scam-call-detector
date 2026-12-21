@@ -454,3 +454,41 @@ body { background: linear-gradient(180deg, #eef2f9 0, var(--bg) 480px); }
     .btn, .steps li, .excerpt li { transition: none; }
     .btn:hover { transform: none; }
 }
+
+/* ---------- Pipeline as connected cards with icons ---------- */
+.steps { border: 0; background: transparent; box-shadow: none; gap: 28px; counter-reset: none; }
+.steps li {
+    background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm); padding: 22px 20px 20px;
+    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+}
+.steps li + li { border-left: 1px solid var(--rule); }
+.steps li:hover { background: var(--surface); transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: #c5d3f3; }
+.steps li:not(:last-child)::after {
+    content: ""; position: absolute; top: 50%; right: -29px; width: 30px; height: 30px; margin-top: -15px; z-index: 2;
+    border-radius: 50%; background: var(--accent) center / 14px no-repeat;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E");
+    box-shadow: 0 0 0 4px var(--bg), 0 4px 10px -2px rgba(31, 86, 224, 0.5);
+}
+.step-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.ico {
+    display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; color: #fff;
+    background: linear-gradient(135deg, #3b74f0, var(--accent) 60%, #1741b3);
+    box-shadow: 0 8px 16px -8px rgba(31, 86, 224, 0.7);
+}
+.ico svg { width: 24px; height: 24px; }
+.steps .n { width: auto; height: auto; background: none; color: var(--rule-2); font: 600 1.6rem/1 var(--mono); }
+.steps h3 { font-size: 1.15rem; margin-top: 0; }
+
+/* ---------- Figures strip: big numbers ---------- */
+.figures { background: linear-gradient(180deg, var(--surface), #f7f9fd); }
+.figures .wrap > div { padding: 36px 24px; }
+.figures strong { font-size: clamp(2.2rem, 4.2vw, 3.2rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; margin-bottom: 6px; }
+
+@media (max-width: 960px) {
+    .steps { grid-template-columns: 1fr 1fr; gap: 16px; }
+    .steps li:not(:last-child)::after { display: none; }
+}
+@media (max-width: 600px) {
+    .steps { grid-template-columns: 1fr; }
+}

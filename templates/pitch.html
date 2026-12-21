@@ -73,25 +73,25 @@
                     personal data leaves.</p>
                 <ol class="steps">
                     <li>
-                        <span class="n">1</span>
+                        <div class="step-top"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span class="n">1</span></div>
                         <h3>Hear</h3>
                         <p>Voice activity detection cuts the caller's audio into sentences.</p>
                         <span class="model">Silero VAD · 2 MB</span>
                     </li>
                     <li>
-                        <span class="n">2</span>
+                        <div class="step-top"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h14"/></svg></span><span class="n">2</span></div>
                         <h3>Transcribe</h3>
                         <p>Thai speech becomes text in real time.</p>
                         <span class="model">distill-whisper-th-small · 0.2B, quantized</span>
                     </li>
                     <li>
-                        <span class="n">3</span>
+                        <div class="step-top"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5L16 9.5"/></svg></span><span class="n">3</span></div>
                         <h3>Classify</h3>
                         <p>Each caller sentence, with recent context, is scored SAFE, WAIT or SCAM.</p>
                         <span class="model">WangchanBERTa · 0.1B, fine-tuned</span>
                     </li>
                     <li>
-                        <span class="n">4</span>
+                        <div class="step-top"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4l2-2z"/><path d="M10 21h4"/></svg></span><span class="n">4</span></div>
                         <h3>Warn</h3>
                         <p>After three SCAM verdicts, a small LLM explains the trick and what to do.</p>
                         <span class="model">Qwen3-1.7B</span>
