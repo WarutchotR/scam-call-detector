@@ -61,7 +61,7 @@ class BenchmarkFigureTests(unittest.TestCase):
     def test_overview_and_readme_report_the_same_metrics(self):
         html = (ROOT / "templates" / "pitch.html").read_text(encoding="utf-8")
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        for value in ("83.5%", "90.8%", "69.5%", "78.8%"):
+        for value in ("79.7%", "91.6%", "59.4%", "72.0%"):
             self.assertIn(f"<strong>{value}</strong>", html)
             self.assertIn(f"| {value} |", readme)
 
