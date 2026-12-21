@@ -34,7 +34,7 @@ The system operates in two modes:
 | Approach | Speed | Cost | Connectivity | Privacy |
 |----------|-------|------|--------------|---------|
 | **GPT-4 / Claude** | Slow (depends on Latency 3-30s) | Expensive (API cost) | Requires Internet | Have to send to server |
-| **BERT + SLM** | Fast (~1.7s total) | Free (on-premise) | Works offline | Only in local |
+| **BERT + SLM** | Fast (~1.7s median per sentence) | Free (on-premise) | Works offline | Only in local |
 
 Large LLMs are powerful but impractical for real-time on-device detection. Our hybrid approach combines the speed of BERT for pattern detection with the reasoning capability of a Small Language Model (SLM) for generating human-readable explanations—all running locally without API costs or internet dependency.
 
@@ -143,16 +143,16 @@ Navigate to `http://localhost:8000`
 
 ## Performance Metrics
 
-Measured on 21 December 2026 with `checkpoint-1930_best` on `benchmark.csv`: 291 labelled sentences of new scam patterns (163 SAFE, 128 SCAM). SCAM is the positive class.
+Measured on 21 December 2026 with `checkpoint-1930_best` and the pipeline's own decision rule (a sentence counts as SCAM only when the score is at least 0.75; 0.60 to 0.75 is WAIT) on `benchmark.csv`: 291 labelled sentences of new scam patterns (163 SAFE, 128 SCAM). SCAM is the positive class. Each sentence is scored alone, without the context window the live pipeline adds.
 
 | Metric | Score |
 |--------|-------|
-| Accuracy | 83.5% |
-| Precision | 90.8% |
-| Recall | 69.5% |
-| F1-Score | 78.8% |
+| Accuracy | 79.7% |
+| Precision | 91.6% |
+| Recall | 59.4% |
+| F1-Score | 72.0% |
 
-Confusion matrix: 154 SAFE correct, 9 SAFE flagged as SCAM, 39 SCAM missed, 89 SCAM caught. In short, few false alarms but about 3 in 10 scam sentences are missed.
+Confusion matrix: 156 SAFE correct, 7 SAFE flagged as SCAM, 52 SCAM missed, 76 SCAM caught. The rule favours few false alarms over catching every sentence, and a warning needs three SCAM verdicts, so one missed sentence does not hide a scam call. In the sample call, 6 of 7 caller sentences were flagged and the warning appeared at 0:34 of 0:52.
 
 An earlier version of this page listed 84% / 85% / 82% / 83% on 274 rows. Those numbers could not be reproduced, so they were replaced. Re-run the measurement with:
 

@@ -60,7 +60,7 @@
             <div class="wrap">
                 <div><strong>20,000+</strong><span>victims of call-center scams in Thailand in 2025</span></div>
                 <div><strong>฿22B+</strong><span>in total damages</span></div>
-                <div><strong>~1.7 s</strong><span>from a spoken sentence to a verdict</span></div>
+                <div><strong>~1.7 s</strong><span>median, from the end of a spoken sentence to its verdict (laptop GPU)</span></div>
             </div>
         </div>
 
@@ -113,7 +113,7 @@
                         <tr><th scope="col"></th><th scope="col">Large hosted LLM (GPT-4, Claude)</th><th scope="col" class="ours">BERT + small LM (this project)</th></tr>
                     </thead>
                     <tbody>
-                        <tr><th scope="row">Speed</th><td>2–3 s or more per request</td><td class="ours">~1.7 s end to end</td></tr>
+                        <tr><th scope="row">Speed</th><td>2–3 s or more per request</td><td class="ours">~1.7 s median, measured on a laptop GPU</td></tr>
                         <tr><th scope="row">Cost</th><td>API cost on every call</td><td class="ours">Free, runs on the device</td></tr>
                         <tr><th scope="row">Connectivity</th><td>Requires internet</td><td class="ours">Works offline</td></tr>
                         <tr><th scope="row">Thai scam patterns</th><td>General purpose</td><td class="ours">Fine-tuned on Thai scam scripts</td></tr>
@@ -224,6 +224,8 @@
                         </div>
                     </div>
                 </div>
+                <p class="note">On-device is the design target. The demo in this repository runs the same models on a
+                    laptop (RTX 4060) and has not been benchmarked on a phone.</p>
             </div>
         </section>
 
@@ -251,12 +253,12 @@
                     </div>
                     <div>
                         <h3>Results</h3>
-                        <p class="note">291 labelled sentences of new scam patterns from the news (163 SAFE, 128 SCAM), including popular scammer phrases. SCAM is the positive class.</p>
+                        <p class="note">291 labelled sentences of new scam patterns from the news (163 SAFE, 128 SCAM), including popular scammer phrases. SCAM is the positive class. Each sentence is scored alone, using the pipeline's own decision rule.</p>
                         <div class="metrics">
-                            <div><strong>83.5%</strong><span>Accuracy</span></div>
-                            <div><strong>90.8%</strong><span>Precision</span></div>
-                            <div><strong>69.5%</strong><span>Recall</span></div>
-                            <div><strong>78.8%</strong><span>F1</span></div>
+                            <div><strong>79.7%</strong><span>Accuracy</span></div>
+                            <div><strong>91.6%</strong><span>Precision</span></div>
+                            <div><strong>59.4%</strong><span>Recall</span></div>
+                            <div><strong>72.0%</strong><span>F1</span></div>
                         </div>
                     </div>
                 </div>
