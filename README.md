@@ -1,4 +1,4 @@
-> ## **[Try the replay demo in your browser](https://warutchotr.github.io/scam-call-detector/demo.html)**
+> ## **[Try the replay demo in your browser](https://warutchotr.github.io/scam-call-detector/demo.html)** · [Overview page](https://warutchotr.github.io/scam-call-detector/)
 >
 > A static replay that runs on GitHub Pages: it plays the sample call and replays a recording of one real run of the pipeline (pyannote diarization, Whisper transcript, WangchanBERTa scam flags, Qwen3-1.7B warning), with each result appearing when it arrived in that run. The models are **not** running live in the browser. To run the real pipeline, see [Getting Started](#getting-started).
 
@@ -10,7 +10,7 @@ An AI-powered real-time scam call detection system using Hybrid AI Pipeline (ASR
 
 ## The Real-World Problem
 
-Call center scam gangs are a growing threat in Thailand, impersonating trusted authorities such as banks, cyber police, and government officials. These fraudsters use psychological manipulation techniques to create a sense of urgency, pressuring victims into making hasty and costly decisions. In 2025 alone, over **20 thousand victims** were affected, resulting in total damages exceeding **฿22 billion**. This alarming trend underscores the urgent need for AI-powered real-time detection to protect users before they fall victim.
+Call center scam gangs are a growing threat in Thailand, impersonating trusted authorities such as banks, cyber police, and government officials. These fraudsters use psychological manipulation techniques to create a sense of urgency, pressuring victims into making hasty and costly decisions. This trend underscores the urgent need for AI-powered real-time detection to protect users before they fall victim.
 
 ## System Architecture
 
