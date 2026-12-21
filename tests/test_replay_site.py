@@ -57,6 +57,15 @@ class DatasetFigureTests(unittest.TestCase):
         self.assertEqual(4632 + 3079, 7711)
 
 
+class BenchmarkFigureTests(unittest.TestCase):
+    def test_overview_and_readme_report_the_same_metrics(self):
+        html = (ROOT / "templates" / "pitch.html").read_text(encoding="utf-8")
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        for value in ("83.5%", "90.8%", "69.5%", "78.8%"):
+            self.assertIn(f"<strong>{value}</strong>", html)
+            self.assertIn(f"| {value} |", readme)
+
+
 class BuildPagesTests(unittest.TestCase):
     def test_static_site_builds_with_relative_links(self):
         with tempfile.TemporaryDirectory() as tmp:
