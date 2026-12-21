@@ -44,12 +44,12 @@ async def startup_event():
 @app.get("/", response_class=HTMLResponse)
 async def read_pitch(request: Request):
     """Landing page for pitching and presentation"""
-    return templates.TemplateResponse("pitch.html", {"request": request})
+    return templates.TemplateResponse(name="pitch.html", request=request)
 
 @app.get("/demo", response_class=HTMLResponse)
 async def read_demo(request: Request):
     """Interactive demo page"""
-    return templates.TemplateResponse("index.html", {"request": request})
+    return templates.TemplateResponse(name="index.html", request=request)
 
 # Text Check API (using pre-loaded pipeline)
 @app.post("/api/check-text")
@@ -60,14 +60,8 @@ async def check_text(request: TextCheckRequest):
         
         pipeline = get_hybrid_pipeline()
         
-        # Run BERT classification (use pre-loaded models)
-        result = pipeline.scam_classifier(request.text)[0]
-        score = result['score']
-        label = result['label']
-        
-        # Determine status
-        pred_class = "SCAM" if label in ["SCAM", "LABEL_1"] else "SAFE"
-        final_status = "WAIT" if score < 0.7 else pred_class
+        # Run scam detection using unified pipeline logic
+        final_status, score, _ = pipeline.detect_scam(request.text)
         
         # If SCAM, get explanation from SLM
         reason = None

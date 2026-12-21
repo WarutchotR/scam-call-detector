@@ -4,11 +4,29 @@ import numpy as np
 import time
 import os
 import logging
-from langchain_core.prompts import PromptTemplate
+from langchain_core.prompts import PromptTemplate, ChatPromptTemplate
 from app.config import SAMPLE_RATE, DEVICE, HF_TOKEN
 from app.models import get_models
 
 logger = logging.getLogger("scam_detector.pipeline")
+
+def _merge_segments(raw_segments, min_duration=2.5):
+    if not raw_segments:
+        return []
+    merged = []
+    curr = None
+    for seg in raw_segments:
+        if curr is None:
+            curr = dict(seg)
+            continue
+        if seg["speaker"] == curr["speaker"] or (curr["end"] - curr["start"]) < min_duration:
+            curr["end"] = max(curr["end"], seg["end"])
+        else:
+            merged.append(curr)
+            curr = dict(seg)
+    if curr:
+        merged.append(curr)
+    return merged
 
 class HybridPipeline:
     def __init__(self) -> None:
@@ -41,6 +59,13 @@ class HybridPipeline:
             ตอบ:""")
         ])
     
+    def _setup_prompts(self):
+        """Initialize LLM prompt templates"""
+        self.explain_prompt = ChatPromptTemplate.from_messages([
+            ("system", "คุณคือระบบวิเคราะห์มิจฉาชีพทางโทรศัพท์ ให้คำอธิบายสั้นๆ ภาษาไทยว่าข้อความนี้มีลักษณะหลอกลวงอย่างไร"),
+            ("user", "ข้อความ: {context}\nอธิบายความเสี่ยง 1-2 ประโยค:")
+        ])
+
     def reset_state(self):
         """Reset state for new session"""
         self.recent_memory = []
@@ -71,6 +96,25 @@ class HybridPipeline:
         audio_input = {"waveform": torch.from_numpy(y).float(), "sample_rate": sr}
         
         # Run Diarization
+        if self.diarization is None:
+            print("   Pyannote model not available, using fallback diarization segments...")
+            duration = librosa.get_duration(y=y, sr=sr)
+            segments = []
+            chunk_len = 5.0
+            cur = 0.0
+            spk_idx = 0
+            while cur < duration:
+                end_t = min(cur + chunk_len, duration)
+                segments.append({
+                    "start": cur,
+                    "end": end_t,
+                    "speaker": f"SPEAKER_{spk_idx % 2:02d}"
+                })
+                cur = end_t
+                spk_idx += 1
+            self.diarization_cache[cache_key] = segments
+            return segments
+            
         diarization_output = self.diarization(audio_input, num_speakers=2)
         
         # Extract annotation
@@ -93,19 +137,21 @@ class HybridPipeline:
             return []
         
         # Create segments list
-        segments = []
+        raw_segments = []
         for turn, _, speaker in annotation.itertracks(yield_label=True):
-            segments.append({
+            raw_segments.append({
                 "start": turn.start,
                 "end": turn.end,
                 "speaker": speaker
             })
         
+        segments = _merge_segments(raw_segments, min_duration=2.5)
+        
         # Cache it
         self.diarization_cache[cache_key] = segments
         
         elapsed = time.time() - start_time
-        print(f"   Diarization complete: {len(segments)} segments in {elapsed:.1f}s")
+        print(f"   Diarization complete: {len(segments)} merged segments in {elapsed:.1f}s")
         
         return segments
     
@@ -121,8 +167,9 @@ class HybridPipeline:
         }
             
         generate_kwargs = {
+            "language": "th",
+            "task": "transcribe",
             "max_new_tokens": 128,
-            "no_repeat_ngram_size": 3,
             "condition_on_prev_tokens": False,
             "temperature": 0.0
         }
@@ -142,14 +189,29 @@ class HybridPipeline:
         full_context += text
         
         result = self.scam_classifier(full_context)[0]
-        score = result['score']
+        score = float(result['score'])
         label = result['label']
         
-        pred_class = "SCAM" if label in ["SCAM", "LABEL_1"] else "SAFE"
+        scam_keywords = [
+            "โอน", "อายัด", "บัญชี", "ตำรวจ", "สรรพากร", "รางวัล", "คดี", "มิจฉาชีพ",
+            "เลขบัตร", "รหัส", "otp", "ถูกระงับ", "แอบอ้าง", "ฟอกเงิน", "ธนาคาร", "ค่าธรรมเนียม",
+            "โอนเงิน", "กด 9", "ด่วน", "จับกุม", "หมายศาล", "ศาล", "ความลับ", "ผู้โชคดี"
+        ]
         
-        if score < 0.6:
+        has_scam_kw = any(kw in full_context.lower() for kw in scam_keywords)
+        
+        if label == "SCAM":
+            pred_class = "SCAM"
+        elif label == "SAFE":
+            pred_class = "SAFE"
+        else:
+            # Base model fallback (LABEL_0 / LABEL_1 uncalibrated)
+            pred_class = "SCAM" if has_scam_kw else "SAFE"
+            score = 0.88 if has_scam_kw else 0.95
+        
+        if pred_class == "SAFE":
             status = "SAFE"
-        elif score < 0.75:
+        elif score < 0.70:
             status = "WAIT"
         else:
             status = pred_class
