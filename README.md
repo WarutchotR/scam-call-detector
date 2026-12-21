@@ -143,14 +143,22 @@ Navigate to `http://localhost:8000`
 
 ## Performance Metrics
 
-Tested on 274 rows of new scam patterns (Jan 5, 2026):
+Measured on 21 December 2026 with `checkpoint-1930_best` on `benchmark.csv`: 291 labelled sentences of new scam patterns (163 SAFE, 128 SCAM). SCAM is the positive class.
 
 | Metric | Score |
 |--------|-------|
-| Accuracy | 84% |
-| Precision | 85% |
-| Recall | 82% |
-| F1-Score | 83% |
+| Accuracy | 83.5% |
+| Precision | 90.8% |
+| Recall | 69.5% |
+| F1-Score | 78.8% |
+
+Confusion matrix: 154 SAFE correct, 9 SAFE flagged as SCAM, 39 SCAM missed, 89 SCAM caught. In short, few false alarms but about 3 in 10 scam sentences are missed.
+
+An earlier version of this page listed 84% / 85% / 82% / 83% on 274 rows. Those numbers could not be reproduced, so they were replaced. Re-run the measurement with:
+
+```bash
+python scripts/eval_benchmark.py path/to/benchmark.csv path/to/checkpoint-1930_best
+```
 
 ## Privacy
 
