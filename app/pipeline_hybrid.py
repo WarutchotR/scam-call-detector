@@ -7,30 +7,9 @@ import logging
 from langchain_core.prompts import PromptTemplate, ChatPromptTemplate
 from app.config import SAMPLE_RATE, DEVICE, HF_TOKEN
 from app.models import get_models
+from app.text_utils import merge_segments as _merge_segments, verdict_from_prediction
 
 logger = logging.getLogger("scam_detector.pipeline")
-
-def _merge_segments(raw_segments, min_duration=2.5, max_gap=0.5, max_duration=10.0):
-    """Join consecutive diarization turns of the same speaker so Whisper gets whole sentences.
-
-    Turns of different speakers are never joined: the merged segment keeps one
-    speaker, and only CALLER segments are classified, so joining a short receiver
-    turn with the caller's next sentence would hide that sentence from BERT.
-    """
-    merged = []
-    for seg in raw_segments or []:
-        prev = merged[-1] if merged else None
-        if (
-            prev is not None
-            and seg["speaker"] == prev["speaker"]
-            and (seg["start"] - prev["end"] <= max_gap or prev["end"] - prev["start"] < min_duration)
-            and seg["end"] - prev["start"] <= max_duration
-        ):
-            prev["end"] = max(prev["end"], seg["end"])
-        else:
-            merged.append(dict(seg))
-    return merged
-
 
 class HybridPipeline:
     def __init__(self) -> None:
@@ -49,7 +28,7 @@ class HybridPipeline:
         self.warning_prompt = ChatPromptTemplate.from_messages([
             ("system", """คุณคือผู้ช่วย AI ที่ช่วยปกป้องผู้ใช้จากมิจฉาชีพทางโทรศัพท์
             หน้าที่ของคุณคือเตือนผู้ใช้อย่างจริงจังและให้คำแนะนำที่ปฏิบัติได้จริง
-            ตอบเป็นภาษาไทย ใช้ภาษาที่เข้าใจง่าย"""),
+            ตอบเป็นภาษาไทยเท่านั้น ห้ามใช้ตัวอักษรจีน ญี่ปุ่น หรือเกาหลี ใช้ภาษาที่เข้าใจง่าย"""),
                         ("user", """⚠️ ตรวจพบพฤติกรรมหลอกลวงหลายครั้ง!
 
             ข้อความที่น่าสงสัย:
@@ -183,10 +162,6 @@ class HybridPipeline:
         
         return text if len(text) > 2 else None
     
-    # The fine-tuned scam detector was trained with 0 = SAFE, 1 = SCAM. Its saved
-    # config has no id2label, so the pipeline reports LABEL_0 / LABEL_1.
-    SCAM_LABELS = {"SCAM", "LABEL_1"}
-
     def detect_scam(self, text, use_context=True):
         """Classify text with the fine-tuned WangchanBERTa (REALTIME - BERT).
 
@@ -204,15 +179,7 @@ class HybridPipeline:
 
         result = self.scam_classifier(full_context)[0]
         score = float(result["score"])
-        pred_class = "SCAM" if result["label"] in self.SCAM_LABELS else "SAFE"
-
-        # Low-confidence predictions are not trusted either way
-        if score < 0.6:
-            status = "SAFE"
-        elif score < 0.75:
-            status = "WAIT"
-        else:
-            status = pred_class
+        status = verdict_from_prediction(result["label"], score)
 
         return status, score, full_context
 

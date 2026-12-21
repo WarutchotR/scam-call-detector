@@ -54,6 +54,7 @@ scam-call-detector/
 │   ├── models.py           # AI Models loader
 │   ├── agent_graph.py      # LangGraph Agent
 │   ├── pipeline_hybrid.py  # Main AI Pipeline
+│   ├── text_utils.py       # Pure helpers: segment merging, verdict thresholds
 │   └── main.py             # FastAPI server
 ├── static/
 │   ├── audio/              # Audio files for demo
@@ -70,10 +71,19 @@ scam-call-detector/
 │   ├── build_pages.py      # Builds _site/ from templates/ + static/
 │   ├── replay/             # Recorded real run + WebSocket replay shim
 │   └── assets/demo.gif     # README demo recording
+├── tests/                  # Unit tests (standard library only)
 ├── requirements.txt
 ├── run_demo.bat
 └── README.md
 ```
+
+## Tests
+
+```bash
+python -m unittest discover -s tests -t . -v
+```
+
+The tests use only the standard library, so they run without torch, models or a GPU. They cover segment merging, verdict thresholds, the recorded replay data and the static site build.
 
 ## Getting Started
 
