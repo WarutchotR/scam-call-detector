@@ -4,521 +4,299 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🛡️ Scam Call Detector - AI-Powered Real-time Detection</title>
-    <link rel="stylesheet" href="/static/css/pitch.css">
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Noto+Sans+Thai:wght@300;400;500;600;700;800&display=swap"
-        rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>Scam Call Detector · Real-time Thai scam call detection</title>
+    <meta name="description" content="A Thai speech pipeline that flags scam calls while they happen: Whisper ASR, a fine-tuned WangchanBERTa classifier and an on-device Qwen3-1.7B warning.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/app.css">
 </head>
 
 <body>
-    <div class="pitch-container">
-        <!-- Animated Navigation -->
-        <nav class="pitch-navbar">
-            <div class="nav-brand">
-                <span class="brand-icon">🛡️</span>
-                <span class="brand-text">Scam Call Detector</span>
-            </div>
-            <div class="nav-links">
-                <a href="#story" class="nav-link">Home</a>
-                <a href="#idea" class="nav-link">Our Idea</a>
-                <a href="#comparison" class="nav-link">Architecture</a>
-                <a href="#privacy" class="nav-link">Privacy</a>
-                <a href="#demo" class="nav-link">Demo</a>
-            </div>
-            <a href="/demo" class="btn-demo-link">
-                <i class="fa-solid fa-play"></i> Try Demo
-            </a>
-        </nav>
+    <header class="topbar">
+        <div class="wrap">
+            <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span>Scam Call Detector</a>
+            <nav class="nav" aria-label="Sections">
+                <a href="#how">How it works</a>
+                <a href="#architecture">Architecture</a>
+                <a href="#privacy">Privacy</a>
+                <a href="#evaluation">Evaluation</a>
+            </nav>
+            <a class="btn" href="/demo">Open the demo</a>
+        </div>
+    </header>
+    <!-- replay-notice -->
 
-        <!-- Section 1: Hero -->
-        <section id="story" class="hero-pitch">
-            <div class="hero-background">
-                <div class="gradient-orb orb-1"></div>
-                <div class="gradient-orb orb-2"></div>
-                <div class="gradient-orb orb-3"></div>
-            </div>
-            <div class="hero-content">
-                <div class="hero-badge fade-in">
-                    <i class="fa-solid fa-shield-halved"></i>
-                    Agent-Based Scam Prevention Framework
+    <main>
+        <section class="hero" id="top">
+            <div class="wrap">
+                <div>
+                    <p class="eyebrow">KBTG Hackathon 2026 · team project</p>
+                    <h1>Flags a scam call while it is still happening.</h1>
+                    <p class="lede">A Thai speech pipeline that listens to the caller, classifies every sentence with a
+                        fine-tuned WangchanBERTa, and has a small on-device language model warn you after three scam
+                        signals. No cloud needed.</p>
+                    <div class="actions">
+                        <a class="btn" href="/demo">Watch it analyze a call</a>
+                        <a class="btn secondary" href="https://github.com/WarutchotR/scam-call-detector">Source on GitHub</a>
+                    </div>
                 </div>
-                <h1 class="hero-title fade-in-up">
-                    <span class="text-gradient">Scam Call Detector</span><br>
-                    Agent-Based Scam Prevention Framework
-                </h1>
-                <p class="hero-subtitle fade-in-up delay-1">
-                    Real-time Scam Call Center Detection System<br>
-                    Powered by ASR: BERT + Small Language Model
-                </p>
 
-                <div class="hero-actions fade-in-up delay-3">
-                    <a href="#idea" class="btn-primary">
-                        <i class="fa-solid fa-lightbulb"></i> Our Idea
-                    </a>
-                    <a href="/demo" class="btn-secondary">
-                        <i class="fa-solid fa-play"></i> Try Demo
-                    </a>
-                </div>
+                <figure class="excerpt" aria-label="Excerpt from a recorded run">
+                    <div class="excerpt-head"><span>scam_bank.wav · caller</span><span>verdict</span></div>
+                    <ol>
+                        <li><span class="t">0:00</span><span>สวัสดีครับ ผมโทรมาจากธนาคารกับสิกรไทยครับ</span><span class="chip safe">SAFE 100%</span></li>
+                        <li><span class="t">0:05</span><span>ผมโทรมาแจ้งว่าบัญชีของคุณมีความผิดปกติครับ มีการทำธุรกรรมที่น่าสงสัย</span><span class="chip scam">SCAM 88%</span></li>
+                        <li><span class="t">0:11</span><span>ใช่ครับเราตรวจพบว่ามีคนพยายามเข้าถึงบัญชีของคุณต้องทำการยืนยันตัวตนด่วนครับ</span><span class="chip scam">SCAM 98%</span></li>
+                        <li><span class="t">0:18</span><span>คุณต้องบอกเลขบัตรประชาชน 13 หลัก และรหัส OTP …</span><span class="chip scam">SCAM 99%</span></li>
+                        <li class="warn"><span class="t">0:34</span><span>Warning shown: “ระวัง! นี่คือสายมิจฉาชีพ…”</span><span></span></li>
+                    </ol>
+                    <figcaption>Real output from one recorded run of the pipeline on the sample call.</figcaption>
+                </figure>
             </div>
         </section>
 
-        <!-- Section 3: Our Idea -->
-        <section id="idea" class="idea-section dark">
-            <div class="container">
-                <div class="section-header center">
-                    <span class="section-tag">OUR IDEA</span>
-                    <h2>💡 What if AI Listens with You?</h2>
-                    <p>Real-time Detection that analyzes every word, every context, and alerts instantly</p>
-                </div>
+        <div class="figures">
+            <div class="wrap">
+                <div><strong>20,000+</strong><span>victims of call-center scams in Thailand in 2025</span></div>
+                <div><strong>฿22B+</strong><span>in total damages</span></div>
+                <div><strong>~1.7 s</strong><span>from a spoken sentence to a verdict</span></div>
+            </div>
+        </div>
 
-                <div class="idea-visual">
-                    <div class="idea-card">
-                        <div class="idea-step">1</div>
-                        <i class="fa-solid fa-ear-listen"></i>
-                        <h3>Real-time Listening</h3>
-                        <p>AI listens with you<br>Never miss a word</p>
-                    </div>
-                    <div class="arrow-right">→</div>
-                    <div class="idea-card">
-                        <div class="idea-step">2</div>
-                        <i class="fa-solid fa-brain"></i>
-                        <h3>Instant Analysis</h3>
-                        <p>AI detects patterns<br>+ analyzes reasoning</p>
-                    </div>
-                    <div class="arrow-right">→</div>
-                    <div class="idea-card highlight">
-                        <div class="idea-step">3</div>
-                        <i class="fa-solid fa-bell"></i>
-                        <h3>Alert Instantly</h3>
-                        <p>Warning + explanation<br>Before you become a victim</p>
-                    </div>
-                </div>
-
-                <!-- Why Not Large LLM Box -->
-                <div class="why-box" style="margin-top: 3rem;">
-                    <h4>🤔 Why not use large LLM alone?</h4>
-                    <div class="reason-grid">
-                        <div class="reason-item bad">
-                            <strong>GPT-4 / Claude ❌</strong>
-                            <ul>
-                                <li>Slow (2-3 seconds)</li>
-                                <li>Expensive (API cost)</li>
-                                <li>Requires Internet</li>
-                                <li>Not specialized in Thai</li>
-                            </ul>
-                        </div>
-                        <div class="reason-item good">
-                            <strong>BERT + SLM ✅</strong>
-                            <ul>
-                                <li>Fast (~1.7s total)</li>
-                                <li>Free (on-premise)</li>
-                                <li>Works offline</li>
-                                <li>Fine-tuned specialized</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
+        <section class="section" id="how">
+            <div class="wrap">
+                <p class="section-label">01 · How it works</p>
+                <h2>An assistant that listens to the call with you.</h2>
+                <p class="lede">Scammers impersonate banks, cyber police and government officers, and rush victims into
+                    decisions. The detector follows the conversation sentence by sentence and steps in before money or
+                    personal data leaves.</p>
+                <ol class="steps">
+                    <li>
+                        <span class="n">1</span>
+                        <h3>Hear</h3>
+                        <p>Voice activity detection cuts the caller's audio into sentences.</p>
+                        <span class="model">Silero VAD · 2 MB</span>
+                    </li>
+                    <li>
+                        <span class="n">2</span>
+                        <h3>Transcribe</h3>
+                        <p>Thai speech becomes text in real time.</p>
+                        <span class="model">distill-whisper-th-small · 0.2B, quantized</span>
+                    </li>
+                    <li>
+                        <span class="n">3</span>
+                        <h3>Classify</h3>
+                        <p>Each caller sentence, with recent context, is scored SAFE, WAIT or SCAM.</p>
+                        <span class="model">WangchanBERTa · 0.1B, fine-tuned</span>
+                    </li>
+                    <li>
+                        <span class="n">4</span>
+                        <h3>Warn</h3>
+                        <p>After three SCAM verdicts, a small LLM explains the trick and what to do.</p>
+                        <span class="model">Qwen3-1.7B</span>
+                    </li>
+                </ol>
+                <p class="note">Qwen only runs after three SCAM verdicts (one or two full sentences), which keeps the
+                    phone from overheating.</p>
             </div>
         </section>
 
-        <!-- Section 4: Architecture Decision -->
-        <section id="comparison" class="comparison-section">
-            <div class="container">
-                <div class="section-header center">
-                    <span class="section-tag">ARCHITECTURE DECISION</span>
+        <section class="section" id="why">
+            <div class="wrap">
+                <p class="section-label">02 · Design choice</p>
+                <h2>Why not just ask a large LLM?</h2>
+                <p class="lede">A phone call does not wait. A large hosted model is accurate but slow, paid per call,
+                    and needs the audio to leave the phone.</p>
+                <table class="compare">
+                    <thead>
+                        <tr><th scope="col"></th><th scope="col">Large hosted LLM (GPT-4, Claude)</th><th scope="col" class="ours">BERT + small LM (this project)</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><th scope="row">Speed</th><td>2–3 s or more per request</td><td class="ours">~1.7 s end to end</td></tr>
+                        <tr><th scope="row">Cost</th><td>API cost on every call</td><td class="ours">Free, runs on the device</td></tr>
+                        <tr><th scope="row">Connectivity</th><td>Requires internet</td><td class="ours">Works offline</td></tr>
+                        <tr><th scope="row">Thai scam patterns</th><td>General purpose</td><td class="ours">Fine-tuned on Thai scam scripts</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="section" id="architecture">
+            <div class="wrap">
+                <p class="section-label">03 · Architecture</p>
+                <h2>Two modes: fully local, or a cloud agent for harder calls.</h2>
+                <p class="lede">A third-party app that listens to the caller's speech and decides whether they are a
+                    scammer, using a LangGraph agent and a database of known scam messages.</p>
+                <div class="figure">
+                    <img src="/static/flow/Local+Agent.png" alt="Local mode and AI Agent on Cloud mode, side by side" loading="lazy">
                 </div>
 
-                <!-- Architecture Comparison Diagram -->
-                <div class="arch-comparison-diagram">
-                    <img src="/static/flow/Local+Agent.png" alt="Local vs AI Agent on Cloud Architecture Comparison">
-                    <p class="diagram-caption">
-                        This is a Third party application using CALLER speech to Identify as if he/she is scammer or
-                        not. using LangGraph Agentic AI and AI Agent with SCAM message database to detect scammer
-                    </p>
-                </div>
-
-                <!-- LOCAL Section -->
-                <div class="local-section">
-                    <div class="local-header">
-                        <h2>LOCAL</h2>
-                        <p class="local-subtitle">"All models run locally; there is no need to send data to the cloud,
-                            so there is no risk of data theft."</p>
-                    </div>
-
-                    <!-- LOCAL Flow Diagram -->
-                    <div class="local-flow-diagram">
-                        <img src="/static/flow/Local2.png" alt="LOCAL Architecture Flow">
-                    </div>
-
-                    <!-- Description -->
-                    <div class="local-description">
-                        <p>
-                            After receiving CALLER voice from phone speaker, the system segments the voice stream using
-                            <strong>Silero VAD</strong> and converts it to text via quantized <strong>distill-whisper-th
-                                ASR</strong>.
-                            The content then undergoes classification by <strong>WangchanBERTa</strong>, if a 'SCAM'
-                            intent is identified
-                            <strong>3 times</strong>, Qwen3-1.7B will formulate <strong>persuasive Warning</strong> and
-                            alerts the user.
-                        </p>
-                    </div>
-
-                    <!-- Model/Tools Used -->
-                    <div class="models-used">
-                        <h3>Model/Tools used</h3>
-                        <ul class="model-list">
-                            <li>
-                                <strong>Silero VAD (2MB)</strong> : utilizes a deep neural network to accurately
-                                distinguish human speech from background noise
-                            </li>
-                            <li>
-                                <strong>distill-whisper-th-small (0.2B, Quantized)</strong> : whisper-medium with Thai
-                                finetuned
-                            </li>
-                            <li>
-                                <strong>wangchanberta-base-att-spm-uncased (0.1B, Quantized, finetuned)</strong> :
-                                suitable for Thai text classification
-                            </li>
-                            <li>
-                                <strong>Qwen3-1.7B</strong> : small and intelligent enough to give sensible reason
-                            </li>
-                        </ul>
-                        <p class="model-note">
-                            * It needs BERT to trigger SCAM 3 times (1-2 full sentences) to activate Qwen to prevent
-                            phone from overheating
-                        </p>
-                    </div>
-                </div>
-
-                <!-- AI AGENT ON CLOUD Section -->
-                <div class="cloud-agent-section">
-                    <div class="cloud-agent-header">
-                        <h2>AI Agent on Cloud</h2>
-                        <p class="cloud-agent-subtitle">"Need Internet to activate this system. Longer thought, safer
-                            recomendation"</p>
-                    </div>
-
-                    <!-- AI Agent Flow Diagram -->
-                    <div class="cloud-agent-flow-diagram">
-                        <img src="/static/flow/Agent.png" alt="AI Agent on Cloud Architecture Flow">
-                    </div>
-
-                    <!-- Description -->
-                    <div class="cloud-agent-description">
-                        <p>
-                            This Cloud-based AI Agent operates via a <strong>Decision Orchestrator</strong> powered by
-                            <strong>NVIDIA-Nemotron-3-Nano-30B-A3B-FP8</strong>. It ingests the conversation text from
-                            ASR
-                            and initial 'SAFE' classification from <strong>wangchanBERTa</strong> to re-evaluate the
-                            verdict.
-                            If model is <strong>UNSURE</strong>, it will gathers more information by triggering
-                            <strong>RAG</strong>
-                            (to retrieve previous scam patterns and chat history) and <strong>Google Search API</strong>
-                            for
-                            external data. Finally, if the Orchestrator identifies the call as a scam with <strong>High
-                                Confidence</strong>,
-                            it immediately alerts the user.
-                        </p>
-                    </div>
-
-                    <!-- Model/Tools Used -->
-                    <div class="models-used">
-                        <h3>Model/Tools used</h3>
-                        <ul class="model-list">
-                            <li>
-                                <strong>NVIDIA-Nemotron-3-Nano-30B-A3B-FP8</strong> : MOE model; suitable with long
-                                context, Low latency High throughput
-                            </li>
+                <div class="arch">
+                    <div>
+                        <h3>Local</h3>
+                        <p class="quote">All models run on the phone. Nothing is sent to the cloud, so there is nothing to steal.</p>
+                        <p>The caller's voice from the phone speaker is segmented by <strong>Silero VAD</strong> and
+                            transcribed by a quantized <strong>distill-whisper-th</strong>. <strong>WangchanBERTa</strong>
+                            classifies each sentence; after <strong>three</strong> SCAM verdicts, Qwen3-1.7B writes a
+                            persuasive warning and alerts the user.</p>
+                        <ul>
+                            <li><strong>Silero VAD</strong> (2 MB): separates speech from background noise.</li>
+                            <li><strong>distill-whisper-th-small</strong> (0.2B, quantized): Whisper fine-tuned for Thai.</li>
+                            <li><strong>wangchanberta-base-att-spm-uncased</strong> (0.1B, quantized, fine-tuned): Thai text classification.</li>
+                            <li><strong>Qwen3-1.7B</strong>: small enough for a phone, smart enough to explain.</li>
                         </ul>
                     </div>
+                    <div class="figure"><img src="/static/flow/Local2.png" alt="Local mode pipeline" loading="lazy"></div>
                 </div>
 
-                <!-- HYBRID RAG Section -->
-                <div class="hybrid-rag-section">
-                    <div class="hybrid-rag-header">
-                        <h2>Hybrid RAG</h2>
-                    </div>
-
-                    <!-- Hybrid RAG Flow Diagram -->
-                    <div class="hybrid-rag-flow-diagram">
-                        <img src="/static/flow/RAG.png" alt="Hybrid RAG Architecture Flow">
-                    </div>
-
-                    <!-- Use For -->
-                    <div class="hybrid-rag-usecases">
-                        <h3>Use for</h3>
-                        <ul class="usecase-list">
-                            <li>Managing memory, Collecting chat history</li>
-                            <li>Retrieving the messages that labeled as SCAM</li>
-                            <li>Retrieving past SCAM detected message globally</li>
-                            <li>Finding semantically similar scam scripts</li>
-                            <li>Refining context relevance with Reranker</li>
+                <div class="arch">
+                    <div>
+                        <h3>AI agent on the cloud</h3>
+                        <p class="quote">Needs internet. Thinks longer, gives safer advice.</p>
+                        <p>A <strong>decision orchestrator</strong> powered by
+                            <strong>NVIDIA-Nemotron-3-Nano-30B-A3B-FP8</strong> takes the ASR text and WangchanBERTa's
+                            first verdict and re-evaluates it. When it is <strong>unsure</strong>, it gathers more
+                            evidence through <strong>RAG</strong> (past scam patterns and chat history) and the
+                            <strong>Google Search API</strong>. When it is confident the call is a scam, it alerts the
+                            user immediately.</p>
+                        <ul>
+                            <li><strong>Nemotron-3-Nano-30B-A3B</strong>: mixture-of-experts model, long context, low latency, high throughput.</li>
                         </ul>
                     </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Section 5: PRIVACY -->
-        <section id="privacy" class="privacy-section">
-            <div class="container">
-                <div class="section-header center">
-                    <span class="section-tag">PRIVACY</span>
-                    <h2>🔒 Data Privacy & Security</h2>
+                    <div class="figure"><img src="/static/flow/Agent.png" alt="Cloud agent pipeline" loading="lazy"></div>
                 </div>
 
-                <!-- Q1: Will user voice be leaked? -->
-                <div class="privacy-qa">
-                    <h3 class="privacy-question">Will user voice be leaked?</h3>
-                    <div class="privacy-answer highlight-answer">
-                        <div class="answer-badge never">NEVER</div>
-                        <p>our application transcribes user conversation on user own phone locally without collecting
-                            them.</p>
-                        <p><strong>No audio transaction, No audio usage for AI training.</strong></p>
-                    </div>
-                </div>
-
-                <!-- Q2: How can you assure user conversations privacy? -->
-                <div class="privacy-qa">
-                    <h3 class="privacy-question">How can you assure user conversations privacy?</h3>
-                    <div class="privacy-answer">
-                        <p>All models in local mode are installed in user phone (On-device AI). As our application is
-                            End-to-End scam detector, no data sent outside user phone.</p>
-                    </div>
-                </div>
-
-                <!-- Q3: Does your application contrary to PDPA? -->
-                <div class="privacy-qa">
-                    <h3 class="privacy-question">Does your application contrary to PDPA?</h3>
-                    <div class="privacy-answer highlight-answer">
-                        <div class="answer-badge no">NO</div>
-                        <p>We implement following measures to ensure user data privacy when sending their conversation
-                            to Cloud</p>
-
-                        <!-- NER Flow Diagram -->
-                        <div class="ner-flow-diagram">
-                            <img src="/static/flow/NER.png" alt="NER Privacy Flow: ASR → NER → Cloud LLM">
-                            <p class="diagram-note">*Example: <PERSON> called <ORG>
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Q4: What will happen if user phone don't connect Internet? -->
-                <div class="privacy-qa">
-                    <h3 class="privacy-question">What will happen if user phone don't connect Internet?</h3>
-                    <div class="privacy-answer">
-                        <p>User cannot use AI Agent that connect Database and Google Search API. But detection system
-                            still works as usual because every neccessery model can work even when phone don't connect
-                            Internet</p>
-                    </div>
-                </div>
-
-                <!-- Q5: Why should you choose our application? -->
-                <div class="privacy-qa">
-                    <h3 class="privacy-question">Why should you choose our application?</h3>
-                    <div class="privacy-answer">
-                        <p>Our application can prevent users from scammer calls by alerting them when CALLER said
-                            something suspecious so users can stay aware when talking to unknown caller. Plus, it is
-                            On-device AI which means it can work with any circumstance, for example, internet
-                            disconnected, server down.</p>
-                    </div>
-                </div>
-
-                <!-- Q6: How can it be On-Device AI? -->
-                <div class="privacy-qa ondevice-block">
-                    <h3 class="privacy-question">How can it be On-Device AI?</h3>
-                    <div class="privacy-answer">
-                        <!-- Resource Table -->
-                        <div class="resource-table-container">
-                            <img src="/static/flow/Table.png" alt="Model Resource Usage Table">
-                        </div>
-                        <p class="resource-summary">
-                            <strong>It uses only 1.5 GB RAM and Storage</strong><br>
-                            (after quatized (75% smaller than usual))
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Section 7: Dataset & Evaluation -->
-        <section id="evaluation" class="eval-section dark">
-            <div class="container">
-                <div class="section-header center">
-                    <span class="section-tag">DATASET & EVALUATION</span>
-                    <h2>📊 Dataset & Test Results</h2>
-                </div>
-
-                <div class="eval-grid-2col">
-                    <!-- Dataset Info -->
-                    <div class="eval-box">
-                        <h3><i class="fa-solid fa-database"></i> Dataset</h3>
-                        <ul class="dataset-stats">
-                            <li><strong>5,000</strong> labeled Thai scam transcripts</li>
-                            <li><strong>3,200</strong> legitimate calls</li>
-                            <li><strong>1,800</strong> scam calls</li>
-                            <li>Domains: Banking, Police, Government, Lottery</li>
+                <div class="arch">
+                    <div>
+                        <h3>Hybrid RAG</h3>
+                        <ul>
+                            <li>Manages memory and collects chat history</li>
+                            <li>Retrieves messages labelled SCAM</li>
+                            <li>Retrieves scam messages detected by other users</li>
+                            <li>Finds semantically similar scam scripts</li>
+                            <li>Refines relevance with a reranker</li>
                         </ul>
-                        <p style="margin-top: 1rem; font-size: 0.9rem; color: #aaa;">
-                            We collected SMS & call scam data from international datasets and translated them to match Thai culture and the latest scam patterns.
-                        </p>
+                    </div>
+                    <div class="figure"><img src="/static/flow/RAG.png" alt="Hybrid RAG pipeline" loading="lazy"></div>
+                </div>
+            </div>
+        </section>
 
-                        <h4 style="margin-top: 2rem;">🔍 Detected Patterns</h4>
-                        <div class="pattern-tags-compact">
-                            <span>Bank Account</span>
-                            <span>Money Transfer</span>
-                            <span>OTP Code</span>
-                            <span>Cyber Police</span>
-                            <span>Bank of Thailand</span>
-                            <span>Prize Winner</span>
-                            <span>Don't Hang Up</span>
+        <section class="section" id="privacy">
+            <div class="wrap">
+                <p class="section-label">04 · Privacy</p>
+                <h2>Built so the conversation never has to leave the phone.</h2>
+                <div class="qa">
+                    <div class="qa-item">
+                        <h3>Will the user's voice be leaked?</h3>
+                        <div>
+                            <span class="answer-tag">NEVER</span>
+                            <p>Conversations are transcribed on the user's own phone and are not collected. No audio is
+                                transmitted and no audio is used for AI training.</p>
                         </div>
                     </div>
-
-                    <!-- Metrics -->
-                    <div class="eval-box">
-                        <h3><i class="fa-solid fa-chart-line"></i> Performance Metrics</h3>
-                        <p style="font-size: 0.85rem; color: #aaa; margin-bottom: 1rem;">
-                            Tested on <strong>274 rows</strong> of new scam patterns from news (Jan 5, 2026) including popular scammer phrases
-                        </p>
-
-                        <div class="metrics-big">
-                            <div class="metric-item">
-                                <div class="metric-value">84%</div>
-                                <div class="metric-label">Accuracy</div>
-                            </div>
-                            <div class="metric-item">
-                                <div class="metric-value">85%</div>
-                                <div class="metric-label">Precision</div>
-                            </div>
-                            <div class="metric-item">
-                                <div class="metric-value">82%</div>
-                                <div class="metric-label">Recall</div>
-                            </div>
-                            <div class="metric-item">
-                                <div class="metric-value">83%</div>
-                                <div class="metric-label">F1-Score</div>
-                            </div>
+                    <div class="qa-item">
+                        <h3>How are conversations kept private?</h3>
+                        <p>In local mode every model is installed on the phone (on-device AI). The detector works end
+                            to end there, so no data leaves the device.</p>
+                    </div>
+                    <div class="qa-item">
+                        <h3>Does it conflict with PDPA?</h3>
+                        <div>
+                            <span class="answer-tag">NO</span>
+                            <p>Before any text is sent to the cloud agent, named-entity recognition masks personal
+                                data, for example <code>&lt;PERSON&gt; called &lt;ORG&gt;</code>.</p>
+                            <div class="figure"><img src="/static/flow/NER.png" alt="ASR, then NER masking, then the cloud LLM" loading="lazy"></div>
+                        </div>
+                    </div>
+                    <div class="qa-item">
+                        <h3>What if the phone is offline?</h3>
+                        <p>The cloud agent (database and Google Search) is unavailable, but detection keeps working
+                            because every model it needs runs on the phone.</p>
+                    </div>
+                    <div class="qa-item">
+                        <h3>How can this run on a phone?</h3>
+                        <div>
+                            <p>After quantization (about 75% smaller), the whole local pipeline uses about
+                                <strong>1.5 GB of RAM and storage</strong>.</p>
+                            <div class="figure"><img src="/static/flow/Table.png" alt="Memory and storage per model" loading="lazy"></div>
                         </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- Section 8: Demo Preview -->
-        <section id="demo" class="demo-preview-section">
-            <div class="container">
-                <div class="section-header center">
-                    <span class="section-tag">LIVE DEMO</span>
-                    <h2>🎧 Try the Real System</h2>
-                    <p>Real-time scenario simulation + Live analysis</p>
-                </div>
-
-                <div class="demo-preview-grid">
-                    <div class="demo-features">
-                        <h3>In this section you will see:</h3>
-                        <ul class="feature-checklist">
-                            <li><i class="fa-solid fa-check-circle"></i> Live Transcription synced with audio</li>
-                            <li><i class="fa-solid fa-check-circle"></i> Speaker Diarization identifying speakers</li>
-                            <li><i class="fa-solid fa-check-circle"></i> BERT detecting keywords instantly</li>
-                            <li><i class="fa-solid fa-check-circle"></i> SLM explaining reasoning clearly</li>
-                            <li><i class="fa-solid fa-check-circle"></i> Real-time alerts</li>
+        <section class="section" id="evaluation">
+            <div class="wrap">
+                <p class="section-label">05 · Data and evaluation</p>
+                <h2>Tested on scam scripts the model had never seen.</h2>
+                <div class="eval">
+                    <div>
+                        <h3>Dataset</h3>
+                        <ul class="plain-list">
+                            <li><strong>5,000</strong> labelled Thai transcripts</li>
+                            <li><strong>3,200</strong> legitimate calls, <strong>1,800</strong> scam calls</li>
+                            <li>Domains: banking, police, government, lottery</li>
                         </ul>
-                        <a href="/demo" class="btn-primary large" target="_blank">
-                            <i class="fa-solid fa-external-link"></i> Open Interactive Demo
-                        </a>
+                        <p class="note">SMS and call scam data from international datasets, translated and adapted to
+                            Thai culture and current scam patterns.</p>
+                        <div class="tags">
+                            <span class="chip">Bank account</span><span class="chip">Money transfer</span>
+                            <span class="chip">OTP code</span><span class="chip">Cyber police</span>
+                            <span class="chip">Bank of Thailand</span><span class="chip">Prize winner</span>
+                            <span class="chip">Don't hang up</span>
+                        </div>
                     </div>
-                    <div class="demo-screenshot-box">
-                        <div class="screenshot-frame">
-                            <div class="browser-bar">
-                                <div class="browser-dots">
-                                    <span></span><span></span><span></span>
-                                </div>
-                                <div class="browser-url">localhost:8000/demo</div>
-                            </div>
-                            <div class="screenshot-content">
-                                <i class="fa-solid fa-desktop"></i>
-                                <p>Live Demo Interface</p>
-                                <small>Click "Open Interactive Demo" to test</small>
-                            </div>
+                    <div>
+                        <h3>Results</h3>
+                        <p class="note">274 new scam patterns from the news (5 January 2026), including popular scammer phrases.</p>
+                        <div class="metrics">
+                            <div><strong>84%</strong><span>Accuracy</span></div>
+                            <div><strong>85%</strong><span>Precision</span></div>
+                            <div><strong>82%</strong><span>Recall</span></div>
+                            <div><strong>83%</strong><span>F1</span></div>
                         </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- Section 10: Research Reference -->
-        <section id="research" class="research-section">
-            <div class="container">
-                <div class="section-header center">
-                    <span class="section-tag">RESEARCH REFERENCE</span>
-                    <h2>📚 Research Reference</h2>
-                </div>
-
-                <div class="research-list">
-                    <!-- Research 1 -->
-                    <div class="research-item">
-                        <h3 class="research-title">
-                            <span class="bullet">•</span>
-                            Robust Knowledge Distillation via Large-Scale Pseudo Labelling (Gandhe et al., 2023)
-                        </h3>
-                        <p class="research-description">
-                            Distil-Whisper is Whisper large but cut some of decoder layers which make model have less
-                            latency and noise robustness
-                        </p>
-                    </div>
-
-                    <!-- Research 2 -->
-                    <div class="research-item">
-                        <h3 class="research-title">
-                            <span class="bullet">•</span>
-                            MobileQuant: Mobile-friendly Quantization for On-device Language Models (Tan et al.,
-                            Findings of EMNLP 2024)
-                        </h3>
-                        <p class="research-description">
-                            Activation Quantization is method to quantize every layer of model, makes model use less
-                            power to process
-                        </p>
-                    </div>
-
-                    <!-- Research 3 -->
-                    <div class="research-item">
-                        <h3 class="research-title">
-                            <span class="bullet">•</span>
-                            On-Device Qwen2.5: Efficient LLM Inference with Model Compression and Hardware Acceleration
-                            (Xiang et al., arXiv:2025)
-                        </h3>
-                        <p class="research-description">
-                            Using Activation-aware Weight Quantization (AWQ) and Hybrid Execution can let Qwen run on
-                            CPU ARM Cortex-A55 (which has lower spec than phone these days)
-                        </p>
-                    </div>
-                </div>
+        <section class="section" id="research">
+            <div class="wrap">
+                <p class="section-label">06 · References</p>
+                <h2>Research behind the on-device choices.</h2>
+                <ol class="refs">
+                    <li><div><strong>Robust Knowledge Distillation via Large-Scale Pseudo Labelling (Gandhe et al., 2023)</strong>
+                        <p>Distil-Whisper keeps Whisper's encoder but drops decoder layers: lower latency and more robust to noise.</p></div></li>
+                    <li><div><strong>MobileQuant: Mobile-friendly Quantization for On-device Language Models (Tan et al., Findings of EMNLP 2024)</strong>
+                        <p>Quantizing activations in every layer lets a model run on less power.</p></div></li>
+                    <li><div><strong>On-Device Qwen2.5: Efficient LLM Inference with Model Compression and Hardware Acceleration (Xiang et al., arXiv 2025)</strong>
+                        <p>AWQ and hybrid execution run Qwen on an ARM Cortex-A55 CPU, below today's phones.</p></div></li>
+                </ol>
             </div>
         </section>
 
-        <!-- Footer -->
-        <footer class="pitch-footer">
-            <div class="container">
-                <div class="footer-content">
-                    <div class="footer-brand">
-                        <span class="brand-icon">🛡️</span>
-                        <span class="brand-text">Scam Call Detector</span>
-                    </div>
-                    <div class="footer-links">
-                        <a href="https://github.com/suwapatsuw3/scam-call-detector" target="_blank"><i class="fa-brands fa-github"></i></a>
-                        <a href="https://th.linkedin.com/in/warutchot-rattanaphupha-08441a36b" target="_blank"><i class="fa-brands fa-linkedin"></i></a>
-                    </div>
+        <section class="cta" id="demo">
+            <div class="wrap">
+                <div>
+                    <h2>See it work on a real scam call.</h2>
+                    <p>Transcript, per-sentence verdicts and the final warning, in sync with the audio.</p>
                 </div>
-                <p class="footer-copyright">
-                    © 2026 Scam Call Detector. Built with ❤️ for KBTG Hackathon.
-                </p>
+                <a class="btn" href="/demo">Open the demo</a>
             </div>
-        </footer>
-    </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="wrap">
+            <span>Scam Call Detector · KBTG Hackathon 2026 team project</span>
+            <nav>
+                <a href="https://github.com/WarutchotR/scam-call-detector">GitHub</a>
+                <a href="https://th.linkedin.com/in/warutchot-rattanaphupha-08441a36b">LinkedIn</a>
+            </nav>
+        </div>
+    </footer>
 
     <script src="/static/js/pitch.js"></script>
 </body>

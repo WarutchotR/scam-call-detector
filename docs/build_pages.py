@@ -12,7 +12,7 @@ static files, so this script:
   * loads docs/replay/replay.js before static/js/script.js, so the demo UI
     replays a recorded real run instead of opening a WebSocket;
   * swaps the Text Check section (it needs the backend) for a short note;
-  * adds a banner saying the models are not running live;
+  * adds a notice saying this is a recording of a real run;
   * copies static/ and docs/replay/ next to the pages.
 
 Only the standard library is used. Every rewrite must match, so the build
@@ -28,33 +28,18 @@ OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "_site"
 
 REPO_URL = "https://github.com/WarutchotR/scam-call-detector"
 
-BANNER = f"""
-<style>
-  .replay-banner {{
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 2000;
-    background: rgba(251, 191, 36, 0.95); color: #1f1300;
-    font: 600 0.85rem/1.4 Inter, 'Noto Sans Thai', sans-serif;
-    text-align: center; padding: 0.45rem 1rem;
-  }}
-  .replay-banner a {{ color: inherit; }}
-  body {{ padding-bottom: 2.4rem; }}
-</style>
-<div class="replay-banner">
-  <i class="fa-solid fa-circle-info"></i>
-  Replay demo &mdash; a recording of one real run of the models, not running live in your browser.
-  <a href="{REPO_URL}#readme">Run the real pipeline locally</a>
-</div>
-"""
+NOTICE = f"""<div class="replay-notice" role="note"><div class="wrap">
+        <strong>Replay</strong> of one real run of the models on an RTX 4060. Nothing runs in your browser.
+        <a href="{REPO_URL}#getting-started">Run it yourself</a>
+    </div></div>"""
 
-TEXT_CHECK_NOTE = """<section id="text-check" class="section-container text-section">
-                <div class="section-header center">
-                    <span class="section-tag">TRY IT YOURSELF</span>
-                    <h2>⌨️ Text Analyzer</h2>
-                    <p>The text analyzer runs the fine-tuned WangchanBERTa + Qwen SLM on the server,
-                    so it is not available in this static replay demo.
-                    Clone the repo and run the FastAPI app to try it.</p>
-                </div>
-            </section>"""
+TEXT_CHECK_NOTE = """<section id="text-check" class="text-check">
+        <div class="wrap">
+            <h2>Check a message</h2>
+            <p class="lede">The message checker needs the Python backend (WangchanBERTa and Qwen), so it is not
+                part of this static replay. Clone the repo and run the FastAPI app to try it.</p>
+        </div>
+    </section>"""
 
 
 def rewrite(html: str, rules) -> str:
@@ -67,23 +52,22 @@ def rewrite(html: str, rules) -> str:
 
 COMMON = [
     (r'(src|href)="/static/', r'\1="static/', 0),
-    (r"<body>", "<body>\n" + BANNER, 0),
+    (r"<!-- replay-notice -->", NOTICE, 0),
+    (r'href="/demo"', 'href="demo.html"', 0),
+    (r'href="/"', 'href="index.html"', 0),
 ]
 
 DEMO_RULES = COMMON + [
-    (r'<a href="/" class="btn-demo-link">', '<a href="index.html" class="btn-demo-link">', 0),
-    (r"<p>Simulate a real phone conversation with live analysis</p>",
-     "<p>Replay of one recorded real run on the sample call: Whisper ASR, fine-tuned "
-     "WangchanBERTa and Qwen3-1.7B on an RTX 4060, with each result shown when it arrived.</p>", 0),
+    (r'(<p class="lede" id="demo-lede">).*?(</p>)',
+     r"\1Playback of one recorded run on a scam call (Thai). Each line appears when the pipeline produced it: "
+     r"speakers split by pyannote, text from Whisper, verdict from a fine-tuned WangchanBERTa, and after three "
+     r"SCAM verdicts a warning from Qwen3-1.7B.\2", re.S),
     (r'<section id="text-check".*?</section>', TEXT_CHECK_NOTE, re.S),
     (r'<script src="static/js/script.js"></script>',
      '<script src="replay/replay.js"></script>\n    <script src="static/js/script.js"></script>', 0),
 ]
 
-PITCH_RULES = COMMON + [
-    (r'href="/demo"', 'href="demo.html"', 0),
-    (r"localhost:8000/demo", "warutchotr.github.io/scam-call-detector/demo.html", 0),
-]
+PITCH_RULES = list(COMMON)
 
 
 def main() -> None:

@@ -10,23 +10,27 @@ from app.models import get_models
 
 logger = logging.getLogger("scam_detector.pipeline")
 
-def _merge_segments(raw_segments, min_duration=2.5):
-    if not raw_segments:
-        return []
+def _merge_segments(raw_segments, min_duration=2.5, max_gap=0.5, max_duration=10.0):
+    """Join consecutive diarization turns of the same speaker so Whisper gets whole sentences.
+
+    Turns of different speakers are never joined: the merged segment keeps one
+    speaker, and only CALLER segments are classified, so joining a short receiver
+    turn with the caller's next sentence would hide that sentence from BERT.
+    """
     merged = []
-    curr = None
-    for seg in raw_segments:
-        if curr is None:
-            curr = dict(seg)
-            continue
-        if seg["speaker"] == curr["speaker"] or (curr["end"] - curr["start"]) < min_duration:
-            curr["end"] = max(curr["end"], seg["end"])
+    for seg in raw_segments or []:
+        prev = merged[-1] if merged else None
+        if (
+            prev is not None
+            and seg["speaker"] == prev["speaker"]
+            and (seg["start"] - prev["end"] <= max_gap or prev["end"] - prev["start"] < min_duration)
+            and seg["end"] - prev["start"] <= max_duration
+        ):
+            prev["end"] = max(prev["end"], seg["end"])
         else:
-            merged.append(curr)
-            curr = dict(seg)
-    if curr:
-        merged.append(curr)
+            merged.append(dict(seg))
     return merged
+
 
 class HybridPipeline:
     def __init__(self) -> None:
@@ -179,45 +183,39 @@ class HybridPipeline:
         
         return text if len(text) > 2 else None
     
-    def detect_scam(self, text):
-        """Detect scam with context (REALTIME - BERT)"""
+    # The fine-tuned scam detector was trained with 0 = SAFE, 1 = SCAM. Its saved
+    # config has no id2label, so the pipeline reports LABEL_0 / LABEL_1.
+    SCAM_LABELS = {"SCAM", "LABEL_1"}
+
+    def detect_scam(self, text, use_context=True):
+        """Classify text with the fine-tuned WangchanBERTa (REALTIME - BERT).
+
+        With use_context, recent and suspicious call segments are prepended so the
+        classifier sees the conversation, not just one sentence.
+        Returns (status, score, classified_text); status is SAFE, WAIT or SCAM.
+        """
         full_context = ""
-        if self.suspicious_memory:
-            full_context += "[สัญญาณก่อนหน้า] " + " | ".join(self.suspicious_memory) + " "
-        if self.recent_memory:
-            full_context += "[บทสนทนาล่าสุด] " + " ".join(self.recent_memory[-3:]) + " "
+        if use_context:
+            if self.suspicious_memory:
+                full_context += "[สัญญาณก่อนหน้า] " + " | ".join(self.suspicious_memory) + " "
+            if self.recent_memory:
+                full_context += "[บทสนทนาล่าสุด] " + " ".join(self.recent_memory[-3:]) + " "
         full_context += text
-        
+
         result = self.scam_classifier(full_context)[0]
-        score = float(result['score'])
-        label = result['label']
-        
-        scam_keywords = [
-            "โอน", "อายัด", "บัญชี", "ตำรวจ", "สรรพากร", "รางวัล", "คดี", "มิจฉาชีพ",
-            "เลขบัตร", "รหัส", "otp", "ถูกระงับ", "แอบอ้าง", "ฟอกเงิน", "ธนาคาร", "ค่าธรรมเนียม",
-            "โอนเงิน", "กด 9", "ด่วน", "จับกุม", "หมายศาล", "ศาล", "ความลับ", "ผู้โชคดี"
-        ]
-        
-        has_scam_kw = any(kw in full_context.lower() for kw in scam_keywords)
-        
-        if label == "SCAM":
-            pred_class = "SCAM"
-        elif label == "SAFE":
-            pred_class = "SAFE"
-        else:
-            # Base model fallback (LABEL_0 / LABEL_1 uncalibrated)
-            pred_class = "SCAM" if has_scam_kw else "SAFE"
-            score = 0.88 if has_scam_kw else 0.95
-        
-        if pred_class == "SAFE":
+        score = float(result["score"])
+        pred_class = "SCAM" if result["label"] in self.SCAM_LABELS else "SAFE"
+
+        # Low-confidence predictions are not trusted either way
+        if score < 0.6:
             status = "SAFE"
-        elif score < 0.70:
+        elif score < 0.75:
             status = "WAIT"
         else:
             status = pred_class
-        
+
         return status, score, full_context
-    
+
     def explain_scam(self, context):
         """Explain why it is a scam (REALTIME - SLM)"""
         try:

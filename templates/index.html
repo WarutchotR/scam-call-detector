@@ -4,286 +4,148 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🛡️ Scam Call Detector - AI Demo</title>
-    <link rel="stylesheet" href="/static/css/pitch.css">
-    <link rel="stylesheet" href="/static/css/style.css">
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Noto+Sans+Thai:wght@300;400;500;600;700;800&display=swap"
-        rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        /* Override to match main page navbar style */
-        .pitch-navbar {
-            position: fixed !important;
-            top: 0;
-            left: 0;
-            right: 0;
-            z-index: 1000;
-            background: rgba(15, 15, 30, 0.9) !important;
-            backdrop-filter: blur(20px);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-            padding: 1rem 2rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .pitch-navbar .nav-brand .brand-text {
-            background: linear-gradient(135deg, #667eea 0%, #f093fb 50%, #4facfe 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-        .pitch-navbar .nav-links {
-            display: flex;
-            gap: 2rem;
-        }
-        .pitch-navbar .nav-link {
-            color: #a0a0b8;
-            text-decoration: none;
-            font-weight: 500;
-            transition: all 0.3s ease;
-        }
-        .pitch-navbar .nav-link:hover,
-        .pitch-navbar .nav-link.active {
-            color: #ffffff;
-        }
-        .pitch-navbar .btn-demo-link {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 0.5rem 1.5rem;
-            border-radius: 8px;
-            text-decoration: none;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-        /* Connection Badge Styles */
-        .connection-badge {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 0.4rem 1rem;
-            border-radius: 20px;
-            font-size: 0.85rem;
-            font-weight: 500;
-            background: rgba(255,255,255,0.1);
-            color: #a0a0b8;
-        }
-        .connection-badge .status-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: #666;
-        }
-        .connection-badge.connecting .status-dot { background: #fbbf24; animation: pulse 1s infinite; }
-        .connection-badge.processing .status-dot { background: #3b82f6; animation: pulse 1s infinite; }
-        .connection-badge.connected .status-dot { background: #10b981; }
-        .connection-badge.error .status-dot { background: #ef4444; }
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.4; }
-        }
-        .main-content {
-            padding-top: 80px;
-        }
-    </style>
+    <title>Demo · Scam Call Detector</title>
+    <meta name="description" content="Live analysis of a Thai scam call: Whisper transcription, WangchanBERTa scam verdicts and a Qwen3-1.7B warning.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/app.css">
 </head>
 
 <body>
-    <div class="pitch-container">
-        <!-- Navigation -->
-        <nav class="pitch-navbar">
-            <div class="nav-brand">
-                <span class="brand-icon">🛡️</span>
-                <span class="brand-text">Scam Call Detector</span>
+    <header class="topbar">
+        <div class="wrap">
+            <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span>Scam Call Detector</a>
+            <nav class="nav" aria-label="Main">
+                <a href="/">Overview</a>
+                <a href="/demo" aria-current="page">Demo</a>
+                <a href="https://github.com/WarutchotR/scam-call-detector">Source</a>
+            </nav>
+            <div id="connection-status" class="conn connecting" role="status">
+                <span class="dot" aria-hidden="true"></span><span class="status-text">Connecting…</span>
             </div>
-            <div class="nav-links">
-                <a href="#architecture" class="nav-link active">How It Works</a>
-                <a href="#demo" class="nav-link">Live Demo</a>
-                <a href="#text-check" class="nav-link">Text Check</a>
-            </div>
-            <a href="/" class="btn-demo-link">
-                <i class="fa-solid fa-arrow-left"></i> Back to Main
-            </a>
-            <div id="connection-status" class="connection-badge">
-                <span class="status-dot"></span>
-                <span class="status-text">Initializing...</span>
-            </div>
-        </nav>
+        </div>
+    </header>
+    <!-- replay-notice -->
 
-        <!-- Main Content -->
-        <main class="main-content compact">
+    <main class="wrap">
+        <section class="demo-head">
+            <h1>A scam call, analyzed sentence by sentence</h1>
+            <p class="lede" id="demo-lede">Play a recorded scam call (Thai). Each sentence is split by speaker, transcribed by
+                Whisper and scored by a fine-tuned WangchanBERTa. After three SCAM verdicts, Qwen3-1.7B writes a warning.</p>
+        </section>
 
-            <!-- 1. ARCHITECTURE SECTION -->
-            <section id="architecture" class="section-container architecture-section">
-                <div class="section-header center">
-                    <span class="section-tag">TECHNOLOGY</span>
-                    <h2>⚙️ How It Works</h2>
+        <div class="demo-grid">
+            <aside class="panel call-panel" aria-label="Call">
+                <div class="panel-head">
+                    <h2>Call</h2>
+                    <span class="panel-label">scam_bank.wav</span>
                 </div>
 
-                <div class="architecture-diagram" style="text-align: center; padding: 2rem 0;">
-                    <img src="/static/flow/Demo.png" alt="Demo Architecture Flow" style="max-width: 100%; height: auto; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
-                    <p style="margin-top: 1.5rem; color: #aaa; font-size: 0.9rem; max-width: 800px; margin-left: auto; margin-right: auto;">
-                        <strong>Note:</strong> For this web-app demo, the input has been changed from microphone and speaker to audio file (.wav). WangchanBERTa is used to identify who is the CALLER.
-                    </p>
-                    <div style="margin-top: 2rem; display: flex; justify-content: center; gap: 1.5rem; flex-wrap: wrap;">
-                        <a href="#demo" class="btn-demo-link" style="padding: 1rem 2rem; font-size: 1.1rem;">
-                            <i class="fa-solid fa-play"></i> Live Demo
-                        </a>
-                        <a href="#text-check" class="btn-demo-link" style="padding: 1rem 2rem; font-size: 1.1rem; background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
-                            <i class="fa-solid fa-keyboard"></i> Text Check
-                        </a>
+                <div class="player">
+                    <button id="play-btn" class="icon-btn" type="button" aria-label="Play call" disabled>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" /></svg>
+                    </button>
+                    <button id="restart-btn" class="icon-btn secondary" type="button" aria-label="Restart">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L7 6.5 12 11V7.5a5.5 5.5 0 1 1-5.5 5.5H4a8 8 0 1 0 8-8z" /></svg>
+                    </button>
+                    <div class="timeline">
+                        <input type="range" id="seek-bar" value="0" max="100" aria-label="Position" disabled>
+                        <div class="times"><span id="current-time">0:00</span><span id="total-time">0:00</span></div>
+                    </div>
+                    <audio id="audio-source" src="/static/audio/scam_bank.wav" preload="metadata"></audio>
+                </div>
+
+                <div id="status-indicator" class="verdict" data-state="idle" aria-live="polite">
+                    <span class="panel-label">Verdict</span>
+                    <span class="status-text">Waiting to start</span>
+                    <div class="meter" aria-hidden="true"><span id="verdict-bar"></span></div>
+                    <div class="verdict-sub" id="verdict-sub"></div>
+                </div>
+
+                <dl class="stats">
+                    <div><dt>Segments</dt><dd id="segments-count">0</dd></div>
+                    <div><dt>SCAM verdicts</dt><dd id="scam-count">0</dd></div>
+                </dl>
+
+                <ol class="stages" aria-label="Pipeline">
+                    <li data-stage="caller">
+                        <div class="stage-name">Split speakers</div>
+                        <div class="stage-model">pyannote 3.1 · caller = first speaker</div>
+                        <div class="stage-log" id="log-caller"></div>
+                    </li>
+                    <li data-stage="asr">
+                        <div class="stage-name">Transcribe</div>
+                        <div class="stage-model">distill-whisper-th-small</div>
+                        <div class="stage-log" id="log-asr"></div>
+                    </li>
+                    <li data-stage="scam">
+                        <div class="stage-name">Classify caller sentences</div>
+                        <div class="stage-model">WangchanBERTa, fine-tuned</div>
+                        <div class="stage-log" id="log-scam"></div>
+                    </li>
+                    <li data-stage="slm">
+                        <div class="stage-name">Warn after 3 SCAM verdicts</div>
+                        <div class="stage-model">Qwen3-1.7B via Ollama</div>
+                        <div class="stage-log" id="log-slm"></div>
+                    </li>
+                </ol>
+            </aside>
+
+            <section class="panel transcript-panel" aria-label="Transcript">
+                <div class="panel-head">
+                    <h2>Transcript</h2>
+                    <div class="legend" aria-label="Legend">
+                        <span class="chip safe">SAFE</span><span class="chip wait">WAIT</span><span class="chip scam">SCAM</span>
                     </div>
                 </div>
+                <ol id="transcription-box" class="transcript" aria-live="polite">
+                    <li class="transcription-placeholder">Press play. Lines appear as the pipeline finishes each sentence.</li>
+                </ol>
             </section>
+        </div>
+    </main>
 
-            <!-- 2. DEMO SECTION -->
-            <section id="demo" class="section-container demo-section">
-                <div class="section-header center">
-                    <span class="section-tag">LIVE DEMO</span>
-                    <h2>🎧 Real-time Detection</h2>
-                    <p>Simulate a real phone conversation with live analysis</p>
+    <section id="text-check" class="text-check">
+        <div class="wrap">
+            <h2>Check a message</h2>
+            <p class="lede">Paste an SMS or chat message. The same WangchanBERTa model scores it; Qwen explains a SCAM verdict.</p>
+            <div class="text-check-grid">
+                <div>
+                    <label for="text-input" class="panel-label">Message</label>
+                    <textarea id="text-input" class="text-input-box"
+                        placeholder="เช่น คุณได้รับรางวัล 10,000 บาท กดลิงก์เพื่อรับสิทธิ์"></textarea>
+                    <button id="check-text-btn" class="btn" type="button">Check message</button>
                 </div>
-
-                <div class="demo-layout">
-                    <!-- LEFT: Audio + Log Boxes -->
-                    <div class="left-panel">
-                        <!-- Audio Player -->
-                        <div class="audio-section compact">
-                            <div class="audio-player compact">
-                                <button id="play-btn" class="play-button compact" title="Play">
-                                    <span class="play-icon"><i class="fa-solid fa-play"></i></span>
-                                </button>
-                                <button id="restart-btn" class="play-button compact restart" title="Restart">
-                                    <i class="fa-solid fa-rotate-left"></i>
-                                </button>
-                                <div class="progress-container compact">
-                                    <span id="current-time">0:00</span>
-                                    <input type="range" id="seek-bar" value="0" max="100">
-                                    <span id="total-time">0:00</span>
-                                </div>
-                                <audio id="audio-source" src="/static/audio/scam_bank.wav"></audio>
-                            </div>
-                            <div id="status-indicator" class="status-indicator status-safe compact">
-                                <div class="status-dot"></div>
-                                <span class="status-text">Ready</span>
-                            </div>
-                        </div>
-
-                        <!-- 3 Log Boxes -->
-                        <div class="log-stack">
-                            <!-- ASR -->
-                            <div class="log-box">
-                                <div class="log-box-header asr">
-                                    <i class="fa-solid fa-microphone"></i>
-                                    <span>1. Hearing (Whisper)</span>
-                                </div>
-                                <div id="log-asr" class="log-box-content">
-                                    <div class="log-placeholder">Waiting for audio...</div>
-                                </div>
-                            </div>
-
-                            <!-- BERT -->
-                            <div class="log-box">
-                                <div class="log-box-header scam">
-                                    <i class="fa-solid fa-bolt"></i>
-                                    <span>2. Detecting (BERT)</span>
-                                </div>
-                                <div id="log-scam" class="log-box-content">
-                                    <div class="log-placeholder">Waiting for context...</div>
-                                </div>
-                            </div>
-
-                            <!-- SLM -->
-                            <div class="log-box">
-                                <div class="log-box-header slm">
-                                    <i class="fa-solid fa-brain"></i>
-                                    <span>3. Reasoning (Qwen SLM)</span>
-                                </div>
-                                <div id="log-slm" class="log-box-content">
-                                    <div class="log-placeholder">Waiting for trigger...</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- RIGHT: Transcription -->
-                    <div class="right-panel">
-                        <div class="transcription-section compact">
-                            <div class="section-header compact">
-                                <h2>💬 Live Transcription</h2>
-                                <div class="stats-row">
-                                    <span class="stat-badge"><i class="fa-solid fa-list"></i> <span
-                                            id="segments-count">0</span></span>
-                                    <span class="stat-badge danger"><i class="fa-solid fa-triangle-exclamation"></i>
-                                        <span id="scam-count">0</span></span>
-                                </div>
-                            </div>
-
-                            <div id="transcription-box" class="transcription-box compact">
-                                <div class="transcription-placeholder">
-                                    <span>🎧</span>
-                                    <p>Press Play to start the simulation</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                <div id="text-result" class="panel text-result-box" aria-live="polite">
+                    <p class="muted">The result appears here.</p>
                 </div>
-            </section>
-
-            <!-- 3. TEXT CHECK SECTION -->
-            <section id="text-check" class="section-container text-section">
-                <div class="section-header center">
-                    <span class="section-tag">TRY IT YOURSELF</span>
-                    <h2>⌨️ Text Analyzer</h2>
-                    <p>Test and analyze suspicious SMS or Chat messages</p>
-                </div>
-
-                <div class="text-check-container">
-                    <div class="text-input-section">
-                        <textarea id="text-input" class="text-input-box"
-                            placeholder="Type your message here... e.g. 'You won 10,000 baht, click the link to receive'"></textarea>
-                        <button id="check-text-btn" class="check-text-button">
-                            <i class="fa-solid fa-magnifying-glass"></i> Check Message
-                        </button>
-                    </div>
-
-                    <div class="text-result-section">
-                        <div id="text-result" class="text-result-box">
-                            <div class="text-result-placeholder">
-                                <i class="fa-solid fa-shield-halved"></i>
-                                <p>Analysis results will appear here</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-        </main>
-
-        <!-- Footer -->
-        <footer class="pitch-footer">
-            <div class="container">
-                <div class="footer-content">
-                    <div class="footer-brand">
-                        <span class="brand-icon">🛡️</span>
-                        <span class="brand-text">Scam Call Detector</span>
-                    </div>
-                    <div class="footer-links">
-                        <a href="https://github.com/suwapatsuw3/scam-call-detector" target="_blank"><i class="fa-brands fa-github"></i></a>
-                        <a href="https://th.linkedin.com/in/warutchot-rattanaphupha-08441a36b" target="_blank"><i class="fa-brands fa-linkedin"></i></a>
-                    </div>
-                </div>
-                <p class="footer-copyright">
-                    © 2026 Scam Call Detector. Built with ❤️ for KBTG Hackathon.
-                </p>
             </div>
-        </footer>
+        </div>
+    </section>
 
-        <!-- Toast Container -->
-        <div id="toast-container"></div>
-    </div>
+    <footer class="footer">
+        <div class="wrap">
+            <span>Scam Call Detector · KBTG Hackathon 2026 team project</span>
+            <nav>
+                <a href="https://github.com/WarutchotR/scam-call-detector">GitHub</a>
+                <a href="https://th.linkedin.com/in/warutchot-rattanaphupha-08441a36b">LinkedIn</a>
+            </nav>
+        </div>
+    </footer>
+
+    <dialog id="warning-dialog" class="warning" aria-labelledby="warning-title">
+        <div class="warning-head">
+            <span class="panel-label">Warning · after 3 SCAM verdicts</span>
+            <h2 id="warning-title">This call looks like a scam</h2>
+        </div>
+        <div class="warning-body" id="warning-body"></div>
+        <p class="warning-source">Written by Qwen3-1.7B from the flagged sentences.</p>
+        <form method="dialog" class="warning-actions">
+            <button class="btn secondary" value="ack">Got it</button>
+            <button class="btn danger" value="hangup">Hang up</button>
+        </form>
+    </dialog>
 
     <script src="/static/js/script.js"></script>
 </body>

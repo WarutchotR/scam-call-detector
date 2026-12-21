@@ -58,12 +58,11 @@ scam-call-detector/
 ├── static/
 │   ├── audio/              # Audio files for demo
 │   ├── css/
-│   │   ├── style.css       # Demo page styling
-│   │   └── pitch.css       # Main page styling
+│   │   └── app.css         # Styles for both pages
 │   ├── flow/               # Architecture diagrams
 │   └── js/
-│       ├── script.js       # Demo page logic
-│       └── pitch.js        # Main page logic
+│       ├── script.js       # Demo page: WebSocket client, transcript, verdicts
+│       └── pitch.js        # Overview page: active nav link
 ├── templates/
 │   ├── index.html          # Demo page
 │   └── pitch.html          # Main presentation page
@@ -98,9 +97,10 @@ cp .env.example .env
 - Place audio files (`.wav`) in the `static/audio/` folder
 
 ### 4. Configure Settings
-Set via environment variables or edit `app/config.py`:
-- `USE_MOCK_AI=true` for Demo Mode (no real model loading)
-- `USE_MOCK_AI=false` for Production (requires GPU and models)
+Set in `.env` (see `.env.example`) or as environment variables:
+- `PITCH_ONLY=true` serves the pages without loading any model (the demo page won't analyze audio)
+- `PITCH_ONLY=false` (default) loads all models; needs the fine-tuned WangchanBERTa folders, a GPU and Ollama with `qwen3:1.7b`
+- If Hugging Face downloads fail behind a proxy and the models are already cached, set `HF_HUB_OFFLINE=1`
 
 ### 5. Run the Server
 ```bash
@@ -116,10 +116,9 @@ Navigate to `http://localhost:8000`
 
 ## Features
 
-- **Dark Theme UI** - Modern, clean design
 - **Real-time WebSocket** - Background processing with live updates
-- **Live Transcription** - Audio-synced transcript display
-- **Scam Alerts** - Toast notifications and warning panels
+- **Live Transcription** - Each segment appears with its SAFE / WAIT / SCAM verdict and confidence
+- **Scam Warning** - After 3 SCAM verdicts, Qwen3-1.7B writes a warning with advice
 - **Hybrid Detection** - BERT pattern detection + SLM reasoning
 - **Privacy-First** - On-device AI processing option
 
@@ -154,7 +153,6 @@ Tested on 274 rows of new scam patterns (Jan 5, 2026):
 
 - **GPU** required for loading real models
 - **Ollama** required for Qwen SLM
-- Mock Mode uses simulated data for demo purposes
 - Web demo uses audio file input instead of live microphone
 
 ## Contributors
