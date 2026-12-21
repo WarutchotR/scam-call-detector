@@ -1,28 +1,6 @@
 import unittest
 
-from app.text_utils import merge_segments, strip_cjk, verdict_from_prediction
-
-
-class StripCjkTests(unittest.TestCase):
-    def test_removes_chinese_word_between_thai_words(self):
-        self.assertEqual(strip_cjk("เพื่อ骗取ข้อมูลบัญชี"), "เพื่อข้อมูลบัญชี")
-
-    def test_keeps_a_single_space_when_word_was_surrounded_by_spaces(self):
-        self.assertEqual(strip_cjk("ระวัง 骗取 ข้อมูล"), "ระวัง ข้อมูล")
-
-    def test_keeps_an_existing_space_on_one_side(self):
-        self.assertEqual(strip_cjk("ระวัง 骗取ข้อมูล"), "ระวัง ข้อมูล")
-
-    def test_removes_japanese_and_korean(self):
-        self.assertEqual(strip_cjk("ก ひらがな ข 한국어 ค"), "ก ข ค")
-
-    def test_thai_latin_digits_and_markdown_are_untouched(self):
-        text = "⚠️ ระวัง! OTP 123456  \n**เทคนิค:**  \n- โทรมา\n1. ไม่ตอบ"
-        self.assertEqual(strip_cjk(text), text)
-
-    def test_empty_and_none(self):
-        self.assertEqual(strip_cjk(""), "")
-        self.assertIsNone(strip_cjk(None))
+from app.text_utils import merge_segments, verdict_from_prediction
 
 
 class VerdictTests(unittest.TestCase):

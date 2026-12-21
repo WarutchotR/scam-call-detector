@@ -7,7 +7,7 @@ import logging
 from langchain_core.prompts import PromptTemplate, ChatPromptTemplate
 from app.config import SAMPLE_RATE, DEVICE, HF_TOKEN
 from app.models import get_models
-from app.text_utils import merge_segments as _merge_segments, strip_cjk, verdict_from_prediction
+from app.text_utils import merge_segments as _merge_segments, verdict_from_prediction
 
 logger = logging.getLogger("scam_detector.pipeline")
 
@@ -188,7 +188,7 @@ class HybridPipeline:
         try:
             chain = self.explain_prompt | self.explainer_slm
             response = chain.invoke({"context": context})
-            return strip_cjk(response.content.strip())
+            return response.content.strip()
         except Exception as e:
             print(f"   SLM Error (explain_scam): {e}")
             raise e
@@ -199,7 +199,7 @@ class HybridPipeline:
             scam_text = "\n".join([f"- {msg}" for msg in self.scam_messages])
             chain = self.warning_prompt | self.explainer_slm
             response = chain.invoke({"scam_messages": scam_text})
-            return strip_cjk(response.content.strip())
+            return response.content.strip()
         except Exception as e:
             print(f"   SLM Error (generate_warning_advice): {e}")
             raise e

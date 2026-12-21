@@ -54,7 +54,7 @@ scam-call-detector/
 │   ├── models.py           # AI Models loader
 │   ├── agent_graph.py      # LangGraph Agent
 │   ├── pipeline_hybrid.py  # Main AI Pipeline
-│   ├── text_utils.py       # Pure helpers: segment merging, verdict thresholds, CJK filter
+│   ├── text_utils.py       # Pure helpers: segment merging, verdict thresholds
 │   └── main.py             # FastAPI server
 ├── static/
 │   ├── audio/              # Audio files for demo
@@ -83,7 +83,7 @@ scam-call-detector/
 python -m unittest discover -s tests -t . -v
 ```
 
-The tests use only the standard library, so they run without torch, models or a GPU. They cover segment merging, verdict thresholds, the CJK filter for Qwen output, the recorded replay data and the static site build.
+The tests use only the standard library, so they run without torch, models or a GPU. They cover segment merging, verdict thresholds, the recorded replay data and the static site build.
 
 ## Getting Started
 
