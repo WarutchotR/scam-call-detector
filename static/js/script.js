@@ -83,6 +83,8 @@ function connectWebSocket() {
         if (data.type === 'result' || data.text) {
             data._id = transcriptBuffer.length;
             transcriptBuffer.push(data);
+            // Results that arrive after the audio has ended get no more timeupdate events
+            if (audio.ended) syncTranscriptions(audio.duration);
         }
     };
 

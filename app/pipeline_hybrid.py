@@ -4,7 +4,7 @@ import numpy as np
 import time
 import os
 import logging
-from langchain_core.prompts import PromptTemplate
+from langchain_core.prompts import PromptTemplate, ChatPromptTemplate
 from app.config import SAMPLE_RATE, DEVICE, HF_TOKEN
 from app.models import get_models
 
@@ -41,6 +41,13 @@ class HybridPipeline:
             ตอบ:""")
         ])
     
+    def _setup_prompts(self):
+        """Initialize LLM prompt templates"""
+        self.explain_prompt = ChatPromptTemplate.from_messages([
+            ("system", "คุณคือระบบวิเคราะห์มิจฉาชีพทางโทรศัพท์ ให้คำอธิบายสั้นๆ ภาษาไทยว่าข้อความนี้มีลักษณะหลอกลวงอย่างไร"),
+            ("user", "ข้อความ: {context}\nอธิบายความเสี่ยง 1-2 ประโยค:")
+        ])
+
     def reset_state(self):
         """Reset state for new session"""
         self.recent_memory = []
