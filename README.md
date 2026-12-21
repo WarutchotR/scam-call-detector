@@ -1,6 +1,6 @@
 > ## **[Try the replay demo in your browser](https://warutchotr.github.io/scam-call-detector/demo.html)**
 >
-> A static replay that runs on GitHub Pages: it plays the sample call and replays pre-computed results (transcript, scam flags, final warning) in sync with the audio. The models are **not** running live there, and the transcript and flags are the app's scripted mock-mode data. To run the real pipeline, see [Getting Started](#getting-started).
+> A static replay that runs on GitHub Pages: it plays the sample call and replays a recording of one real run of the pipeline (pyannote diarization, Whisper transcript, WangchanBERTa scam flags, Qwen3-1.7B warning), with each result appearing when it arrived in that run. The models are **not** running live in the browser. To run the real pipeline, see [Getting Started](#getting-started).
 
 ![Replay demo: live transcript, scam flags and the final warning](docs/assets/demo.gif)
 
@@ -69,7 +69,7 @@ scam-call-detector/
 │   └── pitch.html          # Main presentation page
 ├── docs/                   # Static replay demo for GitHub Pages
 │   ├── build_pages.py      # Builds _site/ from templates/ + static/
-│   ├── replay/             # Pre-computed results + WebSocket replay shim
+│   ├── replay/             # Recorded real run + WebSocket replay shim
 │   └── assets/demo.gif     # README demo recording
 ├── requirements.txt
 ├── run_demo.bat

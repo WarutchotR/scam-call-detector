@@ -10,7 +10,7 @@ static files, so this script:
   * copies both templates, rewriting absolute "/static/..." and "/demo" links
     to relative ones (Pages serves the site under /scam-call-detector/);
   * loads docs/replay/replay.js before static/js/script.js, so the demo UI
-    replays pre-computed results instead of opening a WebSocket;
+    replays a recorded real run instead of opening a WebSocket;
   * swaps the Text Check section (it needs the backend) for a short note;
   * adds a banner saying the models are not running live;
   * copies static/ and docs/replay/ next to the pages.
@@ -41,8 +41,7 @@ BANNER = f"""
 </style>
 <div class="replay-banner">
   <i class="fa-solid fa-circle-info"></i>
-  Replay demo &mdash; pre-computed results, models not running live.
-  Transcript and scam flags are the app's scripted mock-mode data.
+  Replay demo &mdash; a recording of one real run of the models, not running live in your browser.
   <a href="{REPO_URL}#readme">Run the real pipeline locally</a>
 </div>
 """
@@ -74,8 +73,8 @@ COMMON = [
 DEMO_RULES = COMMON + [
     (r'<a href="/" class="btn-demo-link">', '<a href="index.html" class="btn-demo-link">', 0),
     (r"<p>Simulate a real phone conversation with live analysis</p>",
-     "<p>Replay of pre-computed results synced to the sample call. "
-     "The live app runs Whisper ASR, WangchanBERTa and Qwen3-1.7B on a GPU.</p>", 0),
+     "<p>Replay of one recorded real run on the sample call: Whisper ASR, fine-tuned "
+     "WangchanBERTa and Qwen3-1.7B on an RTX 4060, with each result shown when it arrived.</p>", 0),
     (r'<section id="text-check".*?</section>', TEXT_CHECK_NOTE, re.S),
     (r'<script src="static/js/script.js"></script>',
      '<script src="replay/replay.js"></script>\n    <script src="static/js/script.js"></script>', 0),

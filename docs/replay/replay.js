@@ -3,12 +3,13 @@
  *
  * The live app streams results from FastAPI over a WebSocket (/ws/analyze).
  * On a static host there is no backend, so this file swaps window.WebSocket
- * for a small stand-in that replays pre-computed messages from
+ * for a small stand-in that replays recorded messages from
  * replay/scam_bank.json, timed against the <audio> element. The demo UI
  * (static/js/script.js) runs unchanged on top of it.
  *
- * JSON format: { "messages": [ { "at": <audio seconds>, ...message } ] },
- * where each message is exactly what the backend would send over the socket.
+ * JSON format: { "messages": [ { "at": <seconds after start>, ...message } ] },
+ * where each message is exactly what the backend sent over the socket in a
+ * recorded run, and "at" is when it arrived.
  * Load this script BEFORE static/js/script.js.
  */
 (function () {
@@ -51,18 +52,23 @@
             if (msg.action !== 'start' || this._timer) return;
 
             const audio = document.getElementById('audio-source');
+            let endedAt = null;
+            audio.addEventListener('ended', () => { endedAt = performance.now(); });
             const tick = () => {
-                const now = audio.currentTime;
+                // Follow the audio clock; after the audio ends, keep counting in
+                // real seconds so late results arrive as late as they did in the run.
+                const now = endedAt === null
+                    ? audio.currentTime
+                    : audio.duration + (performance.now() - endedAt) / 1000;
                 while (this._queue.length && this._queue[0].at <= now) {
                     const { at, ...payload } = this._queue.shift();
                     this._emit(payload);
                 }
-                if (!this._queue.length || audio.ended) {
+                if (!this._queue.length) {
                     this._flush();
                 }
             };
             this._timer = setInterval(tick, 100);
-            audio.addEventListener('ended', tick);
         }
 
         close() {
