@@ -60,8 +60,8 @@ async def check_text(request: TextCheckRequest):
         
         pipeline = get_hybrid_pipeline()
         
-        # Run scam detection using unified pipeline logic
-        final_status, score, _ = pipeline.detect_scam(request.text)
+        # Same BERT logic as the call pipeline, without the call's memory
+        final_status, score, _ = pipeline.detect_scam(request.text, use_context=False)
         
         # If SCAM, get explanation from SLM
         reason = None
