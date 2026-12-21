@@ -1,6 +1,6 @@
 {
  "audio": "static/audio/scam_bank.wav",
- "source": "Recorded from one real run of the app on 2026-12-21: every message /ws/analyze sent for static/audio/scam_bank.wav, unedited. Code: the branch fix/bert-mapping-and-redesign (detect_scam uses the fine-tuned WangchanBERTa's LABEL_1 = SCAM with its own score; same-speaker segment merging). Models: pyannote speaker-diarization-3.1, biodatlab/distill-whisper-th-small, WangchanBERTa scam detector checkpoint-1930_best, qwen3:1.7b via Ollama, on an RTX 4060 Laptop GPU. 'at' = seconds after the client sent start, i.e. when the message actually arrived in that run.",
+ "source": "Recorded from one real run of the app on 2026-12-21: every message /ws/analyze sent for static/audio/scam_bank.wav, unedited. Code: the branch fix/bert-mapping-and-redesign (detect_scam uses the fine-tuned WangchanBERTa's LABEL_1 = SCAM with its own score; same-speaker segment merging). Models: pyannote speaker-diarization-3.1, biodatlab/distill-whisper-th-small, WangchanBERTa scam detector checkpoint-1930_best, qwen3:1.7b via Ollama, on an RTX 4060 Laptop GPU. 'at' = seconds after the client sent start, i.e. when the message actually arrived in that run. Post-processing: the Qwen answer originally contained one stray Chinese word (骗取) between Thai words; it was removed with app.text_utils.strip_cjk, the same filter the pipeline now applies to Qwen output. Nothing else was changed.",
  "recordedAt": "2026-12-21T06:51:50.543Z",
  "messages": [
   {
@@ -330,7 +330,7 @@
    "text": "",
    "status": "WARNING",
    "role": "SYSTEM",
-   "reason": "⚠️ ระวัง! นี่คือสายมิจฉาชีพที่พยายามหลอกลวงเพื่อ骗取ข้อมูลบัญชีธนาคาร อย่าตอบคำถามหรือแชร์ข้อมูลใดๆ ที่เกี่ยวข้อง  \n\n**เทคนิคหลอกลวง:**  \n- โทรมาแจ้งว่ามีการตรวจพบปัญหาบัญชี  \n- ใช้คำอธิบายที่ดูเป็นจริง (เช่น \"ยืนยันตัวตน\")  \n- ขอให้ใส่ข้อมูลส่วนตัว เช่น บัตรประชาชน รหัส OTP หรือเลขบัญชี  \n\n**คำแนะนำ:**  \n1. **ไม่ตอบคำถามหรือแชร์ข้อมูล** แม้จะดูเป็นจริงก็ตาม  \n2. **ตรวจสอบเบอร์โทร** ที่ไม่คุ้นเคย หรือส่ง SMS กลับไปยังธนาคาร  \n3. **แจ้งทางธนาคาร** ทันที พร้อมกับส่งข้อมูลที่ได้รับจากสายดังกล่าว  \n4. **ปิดการแจ้งเตือน** ทันทีที่ได้รับข้อความนี้ เพื่อป้องกันการหลอกลวงอีกครั้ง  \n\n**เพิ่มเติม:** อย่าปล่อยให้คนอื่นเข้าถึงบัญชีของคุณ ถ้าคุณรู้สึกไม่แน่ใจ ให้ตรวจสอบกับธนาคารโดยตรง!",
+   "reason": "⚠️ ระวัง! นี่คือสายมิจฉาชีพที่พยายามหลอกลวงเพื่อข้อมูลบัญชีธนาคาร อย่าตอบคำถามหรือแชร์ข้อมูลใดๆ ที่เกี่ยวข้อง  \n\n**เทคนิคหลอกลวง:**  \n- โทรมาแจ้งว่ามีการตรวจพบปัญหาบัญชี  \n- ใช้คำอธิบายที่ดูเป็นจริง (เช่น \"ยืนยันตัวตน\")  \n- ขอให้ใส่ข้อมูลส่วนตัว เช่น บัตรประชาชน รหัส OTP หรือเลขบัญชี  \n\n**คำแนะนำ:**  \n1. **ไม่ตอบคำถามหรือแชร์ข้อมูล** แม้จะดูเป็นจริงก็ตาม  \n2. **ตรวจสอบเบอร์โทร** ที่ไม่คุ้นเคย หรือส่ง SMS กลับไปยังธนาคาร  \n3. **แจ้งทางธนาคาร** ทันที พร้อมกับส่งข้อมูลที่ได้รับจากสายดังกล่าว  \n4. **ปิดการแจ้งเตือน** ทันทีที่ได้รับข้อความนี้ เพื่อป้องกันการหลอกลวงอีกครั้ง  \n\n**เพิ่มเติม:** อย่าปล่อยให้คนอื่นเข้าถึงบัญชีของคุณ ถ้าคุณรู้สึกไม่แน่ใจ ให้ตรวจสอบกับธนาคารโดยตรง!",
    "confidence": 1,
    "is_warning": true
   },
