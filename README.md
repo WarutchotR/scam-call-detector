@@ -34,7 +34,7 @@ The system operates in two modes:
 | Approach | Speed | Cost | Connectivity | Privacy |
 |----------|-------|------|--------------|---------|
 | **GPT-4 / Claude** | Slow (depends on Latency 3-30s) | Expensive (API cost) | Requires Internet | Have to send to server |
-| **BERT + SLM** | Fast (~1.7s total) | Free (on-premise) | Works offline | Only in local |
+| **BERT + SLM** | Fast (~1.7s median per sentence) | Free (on-premise) | Works offline | Only in local |
 
 Large LLMs are powerful but impractical for real-time on-device detection. Our hybrid approach combines the speed of BERT for pattern detection with the reasoning capability of a Small Language Model (SLM) for generating human-readable explanations—all running locally without API costs or internet dependency.
 
@@ -152,7 +152,9 @@ Measured on 21 December 2026 with `checkpoint-1930_best` on `benchmark.csv`: 291
 | Recall | 69.5% |
 | F1-Score | 78.8% |
 
-Confusion matrix: 154 SAFE correct, 9 SAFE flagged as SCAM, 39 SCAM missed, 89 SCAM caught. In short, few false alarms but about 3 in 10 scam sentences are missed.
+These are the raw classifier's predictions (SCAM when LABEL_1 wins). The live pipeline is stricter: it only counts a SCAM verdict when the score is at least 0.75 and treats 0.60 to 0.75 as WAIT. With that rule, the same 291 sentences give accuracy 79.7%, precision 91.6%, recall 59.4%, F1 72.0% (7 false alarms, 52 missed). A SCAM cutoff of 0.5 would give 83.5 / 90.8 / 69.5 / 78.8 at the cost of 2 more false alarms. Both are scored per sentence, without the context window that the live pipeline adds.
+
+Confusion matrix (raw classifier): 154 SAFE correct, 9 SAFE flagged as SCAM, 39 SCAM missed, 89 SCAM caught. In short, few false alarms but about 3 in 10 scam sentences are missed.
 
 An earlier version of this page listed 84% / 85% / 82% / 83% on 274 rows. Those numbers could not be reproduced, so they were replaced. Re-run the measurement with:
 
